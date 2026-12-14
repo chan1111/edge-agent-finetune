@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+models/
+*.gguf
+data/*.jsonl
+results/*
+!results/*.json
