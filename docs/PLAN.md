@@ -1,7 +1,7 @@
 # Execution plan (employed-friendly: ~3 hrs/week)
 
 ## Phase 0 — Baseline first (week 1)
-- Pick base model: Qwen3-4B-Instruct (or similar 4B-class, Apache-2.0).
+- Base model: Gemma 4 E4B (`google/gemma-4-E4B-it`), decided 2026-12-14. See `docs/MODEL_SELECTION.md`.
 - Serve locally with llama.cpp (GGUF Q8), run eval suite expanded to 30 tasks.
 - Record: success rate, tool-call validity rate, TTFT, tokens/s, peak RAM.
 - Deliverable: `results/baseline.json` + failure taxonomy. This alone is interview material.

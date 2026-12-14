@@ -8,7 +8,7 @@ Fine-tune a small open-source LLM for **on-device agent task execution**, then m
 
 Cloud agents can afford a frontier model. Edge agents cannot. This project asks a concrete question:
 
-**How far can a 4B-class open model, LoRA fine-tuned for structured tool calling and quantized to 4-bit, get on real multi-step agent tasks running locally?**
+**How far can Gemma 4 E4B, LoRA fine-tuned for structured tool calling and quantized to 4-bit, get on real multi-step agent tasks running locally?** Model choice rationale: [`docs/MODEL_SELECTION.md`](docs/MODEL_SELECTION.md).
 
 It exercises the whole stack an AI applications / performance engineer touches:
 
