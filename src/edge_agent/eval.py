@@ -44,8 +44,9 @@ TASKS = [
 
 
 def run_eval(use_mock: bool) -> dict:
+    from .tasks_v2 import TASKS_V2
     results = []
-    for t in TASKS:
+    for t in TASKS + TASKS_V2:
         with tempfile.TemporaryDirectory() as wd:
             for rel, content in t["setup"].items():
                 p = Path(wd) / rel
@@ -55,11 +56,18 @@ def run_eval(use_mock: bool) -> dict:
             if model is None:
                 raise SystemExit("real model serving: see scripts/serve.sh (llama.cpp)")
             trace = run_task(model, t["task"], wd)
-            results.append({"id": t["id"], "passed": bool(t["check"](wd, trace)),
+            results.append({"id": t["id"], "axis": t.get("axis", "core"),
+                            "passed": bool(t["check"](wd, trace)),
                             "steps": len(trace.steps), "repairs": trace.repairs,
-                            "latency_ms": round(trace.total_latency_ms, 1)})
+                            "latency_ms": round(trace.total_latency_ms, 1),
+                            "raw_outputs": trace.raw_outputs})
     passed = sum(r["passed"] for r in results)
-    return {"success_rate": passed / len(results), "tasks": results}
+    by_axis = {}
+    for r in results:
+        a = by_axis.setdefault(r["axis"], {"passed": 0, "total": 0})
+        a["total"] += 1
+        a["passed"] += r["passed"]
+    return {"success_rate": passed / len(results), "by_axis": by_axis, "tasks": results}
 
 
 if __name__ == "__main__":
