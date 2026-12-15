@@ -29,6 +29,7 @@ class Trace:
     final: str = ""
     repairs: int = 0
     total_latency_ms: float = 0.0
+    raw_outputs: list[str] = field(default_factory=list)  # every model reply, verbatim
 
 
 SYSTEM = """You are an on-device agent. Respond with ONE JSON object per turn:
@@ -45,6 +46,7 @@ def run_task(model: Model, task: str, workdir: str, max_steps: int = 12) -> Trac
     start = time.perf_counter()
     for _ in range(max_steps):
         raw = model.generate(messages)
+        trace.raw_outputs.append(raw)
         call = _parse_call(raw)
         if call is None:
             if trace.repairs >= 1:
@@ -73,11 +75,56 @@ def run_task(model: Model, task: str, workdir: str, max_steps: int = 12) -> Trac
 
 
 def _parse_call(raw: str) -> tuple[str, dict] | None:
+    """Tolerant parse: accept bare JSON, fenced JSON, or JSON embedded in prose.
+
+    Baseline failure analysis (2026-12-15) showed all 4 failures were
+    unparseable output after correct tool choices, so the harness now
+    extracts the first balanced {...} object instead of demanding the
+    whole reply be JSON. Strictness is measured separately via
+    tool-call validity; the agent loop should not die on prose wrapping.
+    """
+    if not isinstance(raw, str):
+        return None
+    text = raw.strip()
+    if text.startswith("```"):
+        text = text.strip("`").removeprefix("json").strip()
+    candidates = [text]
+    start = text.find("{")
+    if start > 0:
+        candidates.append(text[start:])
+    for cand in candidates:
+        obj = _loads_balanced(cand)
+        if isinstance(obj, dict) and "tool" in obj:
+            args = obj.get("args", {})
+            return str(obj["tool"]), args if isinstance(args, dict) else {}
+    return None
+
+
+def _loads_balanced(text: str):
+    """json.loads, retrying with progressively shorter prefixes ending at }."""
     try:
-        obj = json.loads(raw.strip().strip("`").removeprefix("json").strip())
-    except (json.JSONDecodeError, AttributeError):
-        return None
-    if not isinstance(obj, dict) or "tool" not in obj:
-        return None
-    args = obj.get("args", {})
-    return str(obj["tool"]), args if isinstance(args, dict) else {}
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    depth, in_str, esc = 0, False, False
+    for i, ch in enumerate(text):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                try:
+                    return json.loads(text[: i + 1])
+                except json.JSONDecodeError:
+                    return None
+    return None

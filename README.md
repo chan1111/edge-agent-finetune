@@ -2,7 +2,7 @@
 
 Fine-tune a small open-source LLM for **on-device agent task execution**, then measure the full trade-off that matters at the edge: task success rate vs. latency, memory, and model size after quantization.
 
-> Status: scaffolding + evaluation harness ready. Training and on-device benchmark results are pending and will be published with raw logs — no placeholder numbers.
+> Status: baseline measured — Gemma 4 E4B-it Q8_0 scores 26/30 tasks (86.7%), 124 tok/s; all 4 failures are output-format (unparseable JSON), not task understanding. See [`docs/BASELINE_FAILURES.md`](docs/BASELINE_FAILURES.md). Fine-tuning next.
 
 ## Why this project
 
@@ -46,7 +46,7 @@ Deterministic, verifiable tasks — no LLM judge needed:
 - [x] Agent loop with schema-validated tool calls + repair loop
 - [x] Deterministic eval harness (success rate, tool accuracy, latency)
 - [x] Synthetic trajectory generator for SFT data
-- [ ] Baseline: base model (no fine-tune) task success + latency
+- [x] Baseline: 26/30 tasks (86.7%), failure analysis in `docs/BASELINE_FAILURES.md`
 - [ ] LoRA SFT run + merged model
 - [ ] GGUF Q8/Q4 quantization sweep: size vs. success rate vs. tokens/s
 - [ ] ONNX export + runtime comparison notes

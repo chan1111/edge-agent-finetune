@@ -22,3 +22,12 @@ def test_calculate_rejects_code():
         raise AssertionError("should have raised")
     except ToolError:
         pass
+
+
+def test_tolerant_parser():
+    from edge_agent.agent import _parse_call
+    assert _parse_call('{"tool":"calculate","args":{"expression":"1+1"}}')[0] == "calculate"
+    assert _parse_call('```json\n{"tool":"finish","args":{"answer":"x"}}\n```')[0] == "finish"
+    assert _parse_call('Sure! {"tool":"read_file","args":{"path":"a.md"}} done')[0] == "read_file"
+    assert _parse_call('{"tool":"write_file","args":{"path":"a.txt","content":"hi } there"}} extra')[0] == "write_file"
+    assert _parse_call("no json here") is None
