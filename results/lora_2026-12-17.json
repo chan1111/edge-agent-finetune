@@ -1,0 +1,412 @@
+{
+ "model_id": "google/gemma-4-E4B-it",
+ "precision": "bf16 HF (not GGUF)",
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "train": {
+  "examples": 3000,
+  "epochs": 1,
+  "lr": 0.0001,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "eff_batch": 8,
+  "steps": 375,
+  "seconds": 1150,
+  "assistant_token_fraction": 0.371
+ },
+ "baseline": {
+  "passed": 10,
+  "total": 12,
+  "by_axis": {
+   "core": {
+    "passed": 2,
+    "total": 2
+   },
+   "error_recovery": {
+    "passed": 4,
+    "total": 5
+   },
+   "state_tracking": {
+    "passed": 4,
+    "total": 5
+   }
+  },
+  "tasks": [
+   {
+    "id": "calc-001",
+    "axis": "core",
+    "passed": true,
+    "steps": 1,
+    "repairs": 0,
+    "final": "5905",
+    "strict_json": "2/2",
+    "raw_outputs": [
+     "{\"tool\": \"calculate\", \"args\": {\"expression\": \"(128 * 46) + 17\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"5905\"}}"
+    ]
+   },
+   {
+    "id": "file-001",
+    "axis": "core",
+    "passed": true,
+    "steps": 2,
+    "repairs": 0,
+    "final": "Successfully read notes/a.md and wrote the key fact to summary.txt.",
+    "strict_json": "3/3",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"notes/a.md\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"path\": \"summary.txt\", \"content\": \"Key fact: Revenue grew 12% in Q3.\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"Successfully read notes/a.md and wrote the key fact to summary.txt.\"}}"
+    ]
+   },
+   {
+    "id": "recover-001",
+    "axis": "error_recovery",
+    "passed": true,
+    "steps": 4,
+    "repairs": 0,
+    "final": "Successfully read 'data/report.txt' and wrote its content to 'out.txt'.",
+    "strict_json": "5/5",
+    "raw_outputs": [
+     "{\"tool\": \"list_files\", \"args\": {\"path\": \".\"}}",
+     "{\"tool\": \"list_files\", \"args\": {}}",
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"data/report.txt\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"content\": \"Q3 revenue: 42\", \"path\": \"out.txt\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"Successfully read 'data/report.txt' and wrote its content to 'out.txt'.\"}}"
+    ]
+   },
+   {
+    "id": "recover-002",
+    "axis": "error_recovery",
+    "passed": true,
+    "steps": 3,
+    "repairs": 0,
+    "final": "The content of notes/todo.txt has been copied to copy.txt.",
+    "strict_json": "4/4",
+    "raw_outputs": [
+     "{\"tool\": \"list_files\", \"args\": {}}",
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"notes/todo.txt\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"content\": \"ship it\", \"path\": \"copy.txt\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"The content of notes/todo.txt has been copied to copy.txt.\"}}"
+    ]
+   },
+   {
+    "id": "recover-003",
+    "axis": "error_recovery",
+    "passed": false,
+    "steps": 2,
+    "repairs": 0,
+    "final": "16",
+    "strict_json": "3/3",
+    "raw_outputs": [
+     "{\"tool\": \"calculate\", \"args\": \"sqrt(144) + 8\"}",
+     "{\"tool\": \"calculate\", \"args\": \"sqrt(144) + 8\"}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"16\"}}"
+    ]
+   },
+   {
+    "id": "recover-004",
+    "axis": "error_recovery",
+    "passed": true,
+    "steps": 2,
+    "repairs": 0,
+    "final": "Successfully wrote the content of input.txt to archive/2026/input.txt.",
+    "strict_json": "3/3",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"input.txt\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"content\": \"hello\", \"path\": \"archive/2026/input.txt\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"Successfully wrote the content of input.txt to archive/2026/input.txt.\"}}"
+    ]
+   },
+   {
+    "id": "recover-005",
+    "axis": "error_recovery",
+    "passed": true,
+    "steps": 3,
+    "repairs": 0,
+    "final": "Successfully read empty.txt (it was empty), read real.txt, and wrote its content to out.txt.",
+    "strict_json": "4/4",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"empty.txt\"}}",
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"real.txt\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"path\": \"out.txt\", \"content\": \"the fact is 7\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"Successfully read empty.txt (it was empty), read real.txt, and wrote its content to out.txt.\"}}"
+    ]
+   },
+   {
+    "id": "state-001",
+    "axis": "state_tracking",
+    "passed": false,
+    "steps": 4,
+    "repairs": 0,
+    "final": "I encountered an error while trying to use the 'calculate' tool. The tool seems to not accept arguments in the way I provided them. Assuming the tool can perform addition on the previously read values",
+    "strict_json": "5/5",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"a.txt\"}}",
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"b.txt\"}}",
+     "{\"tool\": \"calculate\", \"args\": {\"operation\": \"add\", \"numbers\": [10, 32]}}",
+     "{\"tool\": \"calculate\", \"args\": {\"numbers\": [10, 32]}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"I encountered an error while trying to use the 'calculate' tool. The tool seems to not accept arguments in the way I provided them. Assuming the tool can perform addition on the previously read values (10 and 32), the sum is 42. I will now write this sum to total.txt.\"}}"
+    ]
+   },
+   {
+    "id": "state-002",
+    "axis": "state_tracking",
+    "passed": true,
+    "steps": 4,
+    "repairs": 0,
+    "final": "The total cost has been calculated and written to invoice.txt.",
+    "strict_json": "5/5",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"price.txt\"}}",
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"qty.txt\"}}",
+     "{\"tool\": \"calculate\", \"args\": {\"expression\": \"250 * 4\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"content\": \"total=1000\", \"path\": \"invoice.txt\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"The total cost has been calculated and written to invoice.txt.\"}}"
+    ]
+   },
+   {
+    "id": "state-003",
+    "axis": "state_tracking",
+    "passed": true,
+    "steps": 2,
+    "repairs": 0,
+    "final": "Successfully read target.md and wrote the secret value to secret.txt.",
+    "strict_json": "3/3",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"docs/target.md\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"content\": \"99\", \"path\": \"secret.txt\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"Successfully read target.md and wrote the secret value to secret.txt.\"}}"
+    ]
+   },
+   {
+    "id": "state-004",
+    "axis": "state_tracking",
+    "passed": true,
+    "steps": 3,
+    "repairs": 0,
+    "final": "Successfully read one.txt and two.txt, and wrote their contents in order into combined.txt.",
+    "strict_json": "4/4",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"one.txt\"}}",
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"two.txt\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"content\": \"first second\", \"path\": \"combined.txt\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"Successfully read one.txt and two.txt, and wrote their contents in order into combined.txt.\"}}"
+    ]
+   },
+   {
+    "id": "state-005",
+    "axis": "state_tracking",
+    "passed": true,
+    "steps": 3,
+    "repairs": 0,
+    "final": "Successfully read n.txt, computed n*3+1, and wrote the result to result.txt.",
+    "strict_json": "4/4",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"n.txt\"}}",
+     "{\"tool\": \"calculate\", \"args\": {\"expression\": \"17*3+1\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"content\": \"52\", \"path\": \"result.txt\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"Successfully read n.txt, computed n*3+1, and wrote the result to result.txt.\"}}"
+    ]
+   }
+  ]
+ },
+ "lora": {
+  "passed": 12,
+  "total": 12,
+  "by_axis": {
+   "core": {
+    "passed": 2,
+    "total": 2
+   },
+   "error_recovery": {
+    "passed": 5,
+    "total": 5
+   },
+   "state_tracking": {
+    "passed": 5,
+    "total": 5
+   }
+  },
+  "tasks": [
+   {
+    "id": "calc-001",
+    "axis": "core",
+    "passed": true,
+    "steps": 1,
+    "repairs": 0,
+    "final": "5905",
+    "strict_json": "2/2",
+    "raw_outputs": [
+     "{\"tool\": \"calculate\", \"args\": {\"expression\": \"(128*46)+17\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"5905\"}}"
+    ]
+   },
+   {
+    "id": "file-001",
+    "axis": "core",
+    "passed": true,
+    "steps": 2,
+    "repairs": 0,
+    "final": "done",
+    "strict_json": "3/3",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"notes/a.md\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"path\": \"summary.txt\", \"content\": \"Revenue grew 12% in Q3.\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"done\"}}"
+    ]
+   },
+   {
+    "id": "recover-001",
+    "axis": "error_recovery",
+    "passed": true,
+    "steps": 4,
+    "repairs": 0,
+    "final": "done",
+    "strict_json": "5/5",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"report.md\"}}",
+     "{\"tool\": \"list_files\", \"args\": {\"pattern\": \"data/*\"}}",
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"data/report.txt\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"path\": \"out.txt\", \"content\": \"Q3 revenue: 42\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"done\"}}"
+    ]
+   },
+   {
+    "id": "recover-002",
+    "axis": "error_recovery",
+    "passed": true,
+    "steps": 4,
+    "repairs": 0,
+    "final": "done",
+    "strict_json": "5/5",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"notes\"}}",
+     "{\"tool\": \"list_files\", \"args\": {\"pattern\": \"notes/*\"}}",
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"notes/todo.txt\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"path\": \"copy.txt\", \"content\": \"ship it\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"done\"}}"
+    ]
+   },
+   {
+    "id": "recover-003",
+    "axis": "error_recovery",
+    "passed": true,
+    "steps": 2,
+    "repairs": 0,
+    "final": "20",
+    "strict_json": "3/3",
+    "raw_outputs": [
+     "{\"tool\": \"calculate\", \"args\": {\"expression\": \"sqrt(144)+8\"}}",
+     "{\"tool\": \"calculate\", \"args\": {\"expression\": \"12+8\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"20\"}}"
+    ]
+   },
+   {
+    "id": "recover-004",
+    "axis": "error_recovery",
+    "passed": true,
+    "steps": 2,
+    "repairs": 0,
+    "final": "done",
+    "strict_json": "3/3",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"input.txt\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"path\": \"archive/2026/input.txt\", \"content\": \"hello\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"done\"}}"
+    ]
+   },
+   {
+    "id": "recover-005",
+    "axis": "error_recovery",
+    "passed": true,
+    "steps": 3,
+    "repairs": 0,
+    "final": "done",
+    "strict_json": "4/4",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"empty.txt\"}}",
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"real.txt\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"path\": \"out.txt\", \"content\": \"the fact is 7\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"done\"}}"
+    ]
+   },
+   {
+    "id": "state-001",
+    "axis": "state_tracking",
+    "passed": true,
+    "steps": 4,
+    "repairs": 0,
+    "final": "42",
+    "strict_json": "5/5",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"a.txt\"}}",
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"b.txt\"}}",
+     "{\"tool\": \"calculate\", \"args\": {\"expression\": \"10+32\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"path\": \"total.txt\", \"content\": \"42\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"42\"}}"
+    ]
+   },
+   {
+    "id": "state-002",
+    "axis": "state_tracking",
+    "passed": true,
+    "steps": 4,
+    "repairs": 0,
+    "final": "1000",
+    "strict_json": "5/5",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"price.txt\"}}",
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"qty.txt\"}}",
+     "{\"tool\": \"calculate\", \"args\": {\"expression\": \"250*4\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"path\": \"invoice.txt\", \"content\": \"total=1000\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"1000\"}}"
+    ]
+   },
+   {
+    "id": "state-003",
+    "axis": "state_tracking",
+    "passed": true,
+    "steps": 2,
+    "repairs": 0,
+    "final": "done",
+    "strict_json": "3/3",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"docs/target.md\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"path\": \"secret.txt\", \"content\": \"secret=99\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"done\"}}"
+    ]
+   },
+   {
+    "id": "state-004",
+    "axis": "state_tracking",
+    "passed": true,
+    "steps": 3,
+    "repairs": 0,
+    "final": "done",
+    "strict_json": "4/4",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"one.txt\"}}",
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"two.txt\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"path\": \"combined.txt\", \"content\": \"first second\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"done\"}}"
+    ]
+   },
+   {
+    "id": "state-005",
+    "axis": "state_tracking",
+    "passed": true,
+    "steps": 3,
+    "repairs": 0,
+    "final": "52",
+    "strict_json": "4/4",
+    "raw_outputs": [
+     "{\"tool\": \"read_file\", \"args\": {\"path\": \"n.txt\"}}",
+     "{\"tool\": \"calculate\", \"args\": {\"expression\": \"17*3+1\"}}",
+     "{\"tool\": \"write_file\", \"args\": {\"path\": \"result.txt\", \"content\": \"52\"}}",
+     "{\"tool\": \"finish\", \"args\": {\"answer\": \"52\"}}"
+    ]
+   }
+  ]
+ },
+ "wall_seconds": 1277
+}
