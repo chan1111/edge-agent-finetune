@@ -199,6 +199,33 @@ def main() -> int:
         written += chart_phase1(json.loads(phase1.read_text()), out)
     for p in written:
         print(p, p.stat().st_size, "bytes")
+    # CI diagnostic: when rebuilding into a scratch dir, diff SVGs
+    # against the committed assets and surface the first differing
+    # lines (stdout + GitHub step summary) so a byte-compare failure
+    # is debuggable from the run page.
+    import difflib
+    import os
+    committed = Path("docs/assets")
+    if out.resolve() != committed.resolve() and committed.exists():
+        report = []
+        for p in written:
+            ref = committed / p.name
+            if p.suffix == ".svg" and ref.exists() \
+                    and p.read_bytes() != ref.read_bytes():
+                diff = list(difflib.unified_diff(
+                    ref.read_text().splitlines(),
+                    p.read_text().splitlines(),
+                    fromfile=f"committed/{p.name}",
+                    tofile=f"rebuilt/{p.name}", lineterm=""))
+                report.append("\n".join(diff[:60]))
+        if report:
+            text = "\n\n".join(report)
+            print(text)
+            summary = os.environ.get("GITHUB_STEP_SUMMARY")
+            if summary:
+                with open(summary, "a") as fh:
+                    fh.write("## Chart rebuild diff\n\n```diff\n"
+                             + text + "\n```\n")
     return 0 if written else 1
 
 
