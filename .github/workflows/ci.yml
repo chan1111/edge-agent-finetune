@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test deps
-        run: pip install pytest matplotlib
+        run: pip install pytest matplotlib==3.6.3
       - name: Unit tests
         run: python -m pytest tests/ -q
       - name: Results schema audit (new errors fail, legacy baselined)
