@@ -244,4 +244,15 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except SystemExit:
+        raise
+    except BaseException:
+        if os.environ.get("GITHUB_ACTIONS"):
+            import traceback
+            tb = traceback.format_exc()[-1500:]
+            esc = (tb.replace("%", "%25").replace("\r", "%0D")
+                   .replace("\n", "%0A"))
+            print(f"::warning title=Chart script crash::{esc}")
+        raise
