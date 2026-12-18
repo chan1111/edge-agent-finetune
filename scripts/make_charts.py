@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 import matplotlib
@@ -47,12 +48,39 @@ def wilson(passed: int, total: int, z: float = 1.96) -> tuple[float, float]:
     return (max(0.0, centre - half), min(1.0, centre + half))
 
 
+def _normalize_svg(text: str) -> str:
+    """Canonicalize SVG so output is byte-identical across matplotlib
+    versions (CI rebuilds and byte-compares against committed assets).
+    Only version-dependent cosmetics are rewritten; geometry is untouched:
+    the version string in dc:title, hashed clip/marker ids, and glyph
+    positioning written as transform=translate(x 0) in newer versions
+    vs x= in older ones."""
+    text = re.sub(r"Matplotlib v[0-9][^,<]*", "Matplotlib", text)
+    # Newer matplotlib leaks the default color cycle fill into errorbar
+    # cap markers; older versions omit it. Caps are strokes, drop it.
+    text = text.replace('style="fill: #1f77b4; stroke:', 'style="stroke:')
+    text = re.sub(r' transform="translate\((-?[0-9.]+) 0\)"',
+                  r' x="\1"', text)
+    ids: dict[str, str] = {}
+
+    def _canon(m: re.Match) -> str:
+        old = m.group(2)
+        if old not in ids:
+            ids[old] = f"{old[0]}{len(ids):010d}"
+        return m.group(1) + ids[old]
+
+    return re.sub(r'((?:id="|url\(#|href="#))([mp][0-9a-f]{10})',
+                  _canon, text)
+
+
 def _save(fig, out: Path, stem: str) -> list[Path]:
     paths = []
     for ext in ("png", "svg"):
         p = out / f"{stem}.{ext}"
         meta = {"Date": None} if ext == "svg" else {"Software": None}
         fig.savefig(p, dpi=160, bbox_inches="tight", metadata=meta)
+        if ext == "svg":
+            p.write_text(_normalize_svg(p.read_text()))
         paths.append(p)
     plt.close(fig)
     return paths
@@ -74,6 +102,9 @@ def chart_eval120_groups(data: dict, out: Path) -> list[Path]:
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     bars = ax.bar([GROUP_LABELS.get(n, n) for n in names], rates,
                   yerr=[lo_err, hi_err], capsize=4,
+                  error_kw={"ecolor": "#000000",
+                            "markerfacecolor": "none",
+                            "markeredgecolor": "#000000"},
                   color=["#b0b0b0", "#7aa6c2", "#2e7d5b", "#66bb8a"])
     for bar, lab in zip(bars, labels):
         ax.annotate(lab, (bar.get_x() + bar.get_width() / 2,
