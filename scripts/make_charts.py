@@ -16,8 +16,12 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 from pathlib import Path
+
+if os.environ.get("GITHUB_ACTIONS"):
+    print("::warning title=Chart script start::make_charts starting")
 
 import matplotlib
 
