@@ -226,6 +226,10 @@ def main() -> int:
                 with open(summary, "a") as fh:
                     fh.write("## Chart rebuild diff\n\n```diff\n"
                              + text + "\n```\n")
+            if os.environ.get("GITHUB_ACTIONS"):
+                esc = (text[:3000].replace("%", "%25")
+                       .replace("\r", "%0D").replace("\n", "%0A"))
+                print(f"::error title=Chart rebuild diff::{esc}")
     return 0 if written else 1
 
 
