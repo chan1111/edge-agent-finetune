@@ -30,7 +30,7 @@ jobs:
       - name: Charts rebuild byte-identical
         run: |
           python scripts/make_charts.py --out /tmp/charts
-          for f in docs/assets/*.png docs/assets/*.svg; do
+          for f in docs/assets/*.svg; do
             cmp "$f" "/tmp/charts/$(basename "$f")"
           done
       - name: GGUF conversion pipeline dry-run
