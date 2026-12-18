@@ -29,9 +29,9 @@ Flow:
 sha256, LFS vs inline) and exits.
 
 Usage:
-    python3 hf_upload_merged.py --merged-dir merged/lora_p \
-        --repo-name gemma4-e4b-phone-agent-merged-p \
-        --model-card models/cards/merged_p.md \
+    python3 hf_upload_merged.py --merged-dir merged/lora_m \
+        --repo-name gemma4-e4b-phone-agent-merged-m \
+        --model-card models/cards/merged_m.md \
         --license-file LICENSE --notice-file NOTICE --dry-run
 """
 

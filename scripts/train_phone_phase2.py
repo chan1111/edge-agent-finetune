@@ -1,15 +1,15 @@
-"""Phase 2 GPU session: base A eval -> LoRA-P train/eval -> LoRA-M
-train/eval -> base B eval, all on the frozen eval120.
+"""Phase 2 GPU session: base A eval -> LoRA-M train/eval -> base B eval,
+all on the frozen eval120.
 
-LoRA-P: 6,000 private synthetic. LoRA-M: 4,000 private (nested pool head)
-+ 2,000 external. Both 1 epoch, r16/alpha32, lr 1e-4 cosine, bf16,
-assistant-only loss, effective batch 8. Eval: greedy, batched, arm-A
-prompt for base/LoRA arms, arm-B prompt for the long-prompt baseline.
+LoRA-M: 4,000 private synthetic + 2,000 external. 1 epoch, r16/alpha32,
+lr 1e-4 cosine, bf16, assistant-only loss, effective batch 8. Eval:
+greedy, batched, arm-A prompt for base/LoRA-M, arm-B prompt for the
+long-prompt baseline.
 
 Results are written incrementally after every arm so a budget cutoff
 still leaves a parseable partial record. Priority under a tight budget:
-LoRA-P, base A, LoRA-M, base B (base A runs first here because it is
-cheap insurance for the headline contrast; base B is skipped first).
+base A, LoRA-M, base B (base A runs first because it is cheap insurance
+for the headline contrast; base B is skipped first).
 """
 from __future__ import annotations
 
@@ -32,7 +32,6 @@ def log(*a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--data-p", required=True)
     ap.add_argument("--data-m", required=True)
     ap.add_argument("--eval", default="evals/phone_eval120.json")
     ap.add_argument("--out", default="/work/phone_phase2_result.json")
@@ -401,24 +400,16 @@ def main():
     if "base_a" not in record["arms"]:
         run_eval("base_a", "A")
 
-    if "lora_p" in record["training"] and "lora_p" in record["arms"]:
-        p_seconds = record["training"]["lora_p"]["seconds"]
-    else:
-        p_seconds = train_arm("lora_p", args.data_p)
-        run_eval("lora_p", "A")
-        unload_adapter()
-
-    # LoRA-M needs roughly p_seconds train + one eval; keep 10 min reserve.
+    # Keep a 15 min reserve for eval + teardown after training.
     if "lora_m" in record["arms"]:
         pass
-    elif remaining() > p_seconds + 900:
+    elif remaining() > 900:
         train_arm("lora_m", args.data_m)
         run_eval("lora_m", "A")
         unload_adapter()
     else:
         record["skipped"].append(
-            f"lora_m: remaining {round(remaining())}s <= train estimate "
-            f"{round(p_seconds)}s + 900s reserve")
+            f"lora_m: remaining {round(remaining())}s <= 900s reserve")
         log("SKIP lora_m, remaining", round(remaining()))
         save()
 
@@ -436,7 +427,7 @@ def main():
     # unloaded; reload each adapter only if plenty of budget remains.
     if args.single_latency_tasks and remaining() > 1500:
         from peft import PeftModel
-        for label in ("lora_p", "lora_m"):
+        for label in ("lora_m",):
             if label not in record["arms"] or remaining() <= 900:
                 continue
             model = PeftModel.from_pretrained(

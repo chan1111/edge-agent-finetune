@@ -30,9 +30,9 @@ output dir is never overwritten.
 
 Usage:
     python3 merge_local.py --base-dir models/gemma-base \
-        --adapter-dir adapters/lora_p --out-dir merged/lora_p --dry-run
+        --adapter-dir adapters/lora_m --out-dir merged/lora_m --dry-run
     python3 merge_local.py --base-dir models/gemma-base \
-        --adapter-dir adapters/lora_p --out-dir merged/lora_p
+        --adapter-dir adapters/lora_m --out-dir merged/lora_m
 """
 
 import argparse
@@ -413,7 +413,7 @@ def merge(base_dir: Path, adapter_dir: Path, out_dir: Path, *,
             "lora_r": r,
             "lora_alpha": alpha,
             "scaling": scaling,
-            "lora_pairs": len(pairs),
+            "adapter_pairs": len(pairs),
             "base_tensors": len(base_tensors),
             "merged_tensors": len(pairs),
             "byte_copied_tensors": len(base_tensors) - len(pairs),
