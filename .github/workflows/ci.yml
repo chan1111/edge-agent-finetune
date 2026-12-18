@@ -36,4 +36,4 @@ jobs:
       - name: GGUF conversion pipeline dry-run
         run: >-
           python scripts/convert_gguf.py
-          --model-dir models/merged-lora-p --group lora_p --dry-run
+          --model-dir models/merged-lora --group lora --dry-run
