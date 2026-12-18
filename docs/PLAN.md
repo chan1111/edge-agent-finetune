@@ -1,40 +1,45 @@
-# Execution plan (employed-friendly: ~3 hrs/week)
+# Execution plan
 
-## Phase 0 — Baseline first (week 1)
-- Base model: Gemma 4 E4B (`google/gemma-4-E4B-it`), decided 2026-12-14. See `docs/MODEL_SELECTION.md`.
-- Serve locally with llama.cpp (GGUF Q8), run eval suite expanded to 30 tasks.
-- Record: success rate, tool-call validity rate, TTFT, tokens/s, peak RAM.
-- Deliverable: `results/baseline.json` + failure taxonomy. This alone is interview material.
+Compute: RunPod for fine-tuning and external evaluation sessions.
+Share pod sessions with other GPU work when possible to avoid idle
+billing; download results before terminating. Every spend has a hard
+cap agreed before the session starts.
 
-## Phase 1 — SFT data (week 2)
-- Synthetic trajectories from templates + verified self-generated trajectories
-  (keep only runs whose end-state checks pass — rejection sampling).
-- Target 3–5k examples, chat format, tool calls as strict JSON.
+Evaluation policy: **external benchmarks only** (BFCL, When2Call).
+No self-made eval suite is used for headline numbers, so training
+data can never be tuned against the test.
 
-## Phase 2 — LoRA fine-tune (week 3, one cloud GPU session)
-- LoRA r=16, lr 1e-4, 2–3 epochs on a single rented GPU (or AMD credit MI300X).
-- Merge adapter, export GGUF Q8 and Q4_K_M.
-- Deliverable: training config + loss curve + merged model card.
+## Done
 
-## Phase 3 — Quantization sweep (week 4)
-- Same 30-task eval at FP16 / Q8 / Q4: success rate vs. size vs. tokens/s vs. RAM.
-- This table is the resume bullet and the Qualcomm interview story:
-  "quantization cost me X points of task success for Y× speedup — here's why."
+- Agent runtime: schema-validated tool calls, repair loop, sandboxed
+  tools (`src/edge_agent/agent.py`, `tools.py`).
+- Phone-assistant tool API + synthetic training-data generator with
+  replay verification (`src/edge_agent/phone_api.py`, `phone_gen.py`).
+- LoRA SFT: 4,000 private synthetic + 2,000 external examples;
+  adapter public on Hugging Face. Recipe: `docs/TRAINING.md`.
+- External BFCL v4 AST subsets: base 350/480 → LoRA 409/480, with an
+  `irrelevance` regression. Record:
+  `docs/BFCL_RESULTS_2026-12-17.md`.
 
-## Phase 4 — ONNX path (week 5, optional but Qualcomm-relevant)
-- Export to ONNX, run with ONNX Runtime, document operator gaps and
-  dynamic-shape pitfalls. This is the bridge to Qualcomm AI SDK/QNN workflows.
+## In progress
 
-## Resume bullets (fill only with measured numbers)
-- Fine-tuned a 4B open-source LLM (LoRA SFT on verified tool-calling
-  trajectories) for on-device agent execution; task success [A]% → [B]%
-  on a deterministic 30-task suite.
-- Quantized to 4-bit GGUF for local llama.cpp serving: [X] tokens/s,
-  [Y] GB peak RAM, success-rate cost of [Z] points vs. FP16.
-- Built schema-validated agent runtime with repair loop and sandboxed
-  tools; published raw traces and failure taxonomy.
+- When2Call official test (ask-vs-act decision; train/test overlap
+  checked first, since 200 When2Call train examples are in the
+  training mix) + BFCL safety subsets (`irrelevance`,
+  `live_irrelevance`, `multi_turn_miss_param`,
+  `multi_turn_miss_func`), Base vs LoRA, same prompt both groups.
+
+## Next
+
+- GGUF Q8/Q4 quantization sweep measured on external benchmarks
+  (success vs. size vs. tokens/s), not on a home-made suite.
+- ONNX export + runtime comparison notes (Qualcomm AI SDK/QNN
+  relevance).
+- Merged model on Hugging Face; real-device latency/power/memory.
 
 ## Interview mapping (Qualcomm)
-- Performance role: quantization sweep, TTFT/throughput trade-offs, profiling.
-- Applications role: end-to-end deployment story, customer-style task suite,
-  ONNX conversion pitfalls, edge constraints (memory, latency, offline).
+
+- Performance role: quantization sweep, TTFT/throughput trade-offs,
+  profiling.
+- Applications role: end-to-end deployment story, external-benchmark
+  evaluation discipline, edge constraints (memory, latency, offline).

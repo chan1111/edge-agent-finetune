@@ -1,16 +1,12 @@
-"""Seeded synthetic task generator for Phase 2 (train + held-out eval).
+"""Seeded synthetic training-data generator for the phone assistant.
 
-Design notes (see docs/PHASE2_RECIPE.md):
-- Same task dict shape as phone_pilot.PILOT_TASKS, so the pilot evaluator
-  (evaluate/oracle_output/build_prompt) replays every generated example.
-- Train and eval use disjoint name pools, disjoint title/location pools,
-  disjoint date ranges, and disjoint template ids. The underlying *skills*
-  (relative dates, conflicts, clarification, composition) are shared on
-  purpose: held-out means new surface templates/compositions, not unseen
-  policy rules.
-- Pilot names are excluded from both pools by construction and by test.
-- Expected answers are correct by construction: target datetimes are
-  computed in code and the instruction is rendered from them.
+This generates *training* examples only; model evaluation uses external
+benchmarks (BFCL, When2Call), not an in-repo suite. Every generated
+example is replay-verified with the phone API validator/executor
+(``edge_agent.phone_api.evaluate`` on the oracle output) before it is
+kept. Expected answers are correct by construction: target datetimes
+are computed in code and the instruction is rendered from them.
+See docs/TRAINING.md.
 """
 from __future__ import annotations
 
@@ -21,9 +17,7 @@ import re
 from collections import Counter
 from datetime import date, datetime, time, timedelta
 
-from .phone_pilot import PILOT_TASKS, build_prompt, evaluate, oracle_output
-
-PILOT_NAMES = {c["name"] for t in PILOT_TASKS for c in t["state"]["contacts"]}
+from .phone_api import build_prompt, evaluate, oracle_output
 
 TRAIN_NAMES = [
     "沈柏翰", "許庭瑋", "郭子儀", "何佳玲", "羅文傑", "宋宜蓁", "鄧凱文",
@@ -33,32 +27,16 @@ TRAIN_NAMES = [
     "方柏霖", "謝宛庭", "廖建宏", "賴思涵", "簡子睿", "鍾佳玲", "邵明哲",
     "唐若瑄",
 ]
-EVAL_NAMES = [
-    "顧承澤", "莫子晴", "費文博", "岑佳音", "任柏宇", "邢若涵", "卜俊成",
-    "荀雅婷", "喻凱翔", "聶欣蓉", "晏子謙", "翟佳琪", "閔承翰", "竇若琳",
-    "柴文軒", "紀佳穎", "仇柏霖", "欒思妤", "應子豪", "龔佳玲", "厲明軒",
-    "褚若安", "鄔俊傑", "竺佳蓉", "逄子睿", "訾欣怡", "鄢承恩", "酈佳音",
-    "璩文博", "繆若涵", "鄞凱文", "璠佳琪", "鄺子謙", "鄯欣蓉", "鄽柏宇",
-    "鄾雅婷",
-]
-assert not (set(TRAIN_NAMES) & PILOT_NAMES)
-assert not (set(EVAL_NAMES) & PILOT_NAMES)
-assert not (set(TRAIN_NAMES) & set(EVAL_NAMES))
 
 UNKNOWN_NAMES = ["歐陽子謙", "司馬佳音", "上官若涵", "夏侯柏宇", "諸葛欣蓉", "東方凱翔"]
-assert not (set(UNKNOWN_NAMES) & PILOT_NAMES)
 assert not (set(UNKNOWN_NAMES) & set(TRAIN_NAMES))
-assert not (set(UNKNOWN_NAMES) & set(EVAL_NAMES))
 
 NOTES = ["同事-產品組", "同事-工程組", "同事-設計組", "同事-財務組",
          "同事-人資組", "客戶", "朋友", "大學同學", "主管", "鄰居"]
 
 TRAIN_TITLES = ["產品同步會", "設計走查", "客戶訪談", "需求評審", "專案週會",
                 "供應商簡報", "預算討論", "新人面談", "技術分享", "里程碑檢查"]
-EVAL_TITLES = ["季度檢討會", "架構評議", "合作方會議", "營運檢視", "招募面試",
-               "成本分析會", "產品發表籌備", "資安稽核", "訓練課程", "績效校準會"]
 TRAIN_LOCS = ["會議室B", "三樓討論區", "辦公室二樓", "視訊會議", "客戶辦公室"]
-EVAL_LOCS = ["五樓會議室", "共享空間", "總部大樓", "線上會議", "分公司會議室"]
 MEALS = ["晚餐", "午餐", "聚餐"]
 
 WEEKDAY_ZH = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
@@ -118,13 +96,13 @@ def _nth_weekday_of_month(y: int, m: int, weekday: int, n: int) -> date:
 class Ctx:
     """Per-task generation context: split pools + rng + base 'now'."""
 
-    def __init__(self, rng: random.Random, split: str):
+    def __init__(self, rng: random.Random, split: str = "train"):
         self.rng = rng
-        self.split = split
-        self.names = TRAIN_NAMES if split == "train" else EVAL_NAMES
-        self.titles = TRAIN_TITLES if split == "train" else EVAL_TITLES
-        self.locs = TRAIN_LOCS if split == "train" else EVAL_LOCS
-        if split == "train":
+        self.split = "train"
+        self.names = TRAIN_NAMES
+        self.titles = TRAIN_TITLES
+        self.locs = TRAIN_LOCS
+        if True:
             start = date(2027, 3, 1)
             span = 75
         else:
@@ -229,13 +207,9 @@ def t_next_weekday(ctx):
 
 
 def t_this_weekday(ctx):
-    """Train-only contrast for t_next_weekday.
-
-    Pilot B repeatedly resolved 下週X one week too late. Pairing frequent
-    本週/這週X examples (same calendar week, still in the future) with
-    下週X examples teaches the boundary directly. This builder is only in
-    TRAIN_BUILDERS, so the frozen eval120 generation path is unchanged.
-    """
+    """Contrast builder for t_next_weekday: frequent 本週/這週X examples
+    (same calendar week, still in the future) paired with 下週X examples
+    teach the week boundary directly."""
     p, other = ctx.person(), ctx.person()
     # Keep at least one later weekday in the same Mon-Fri week. Moving `now`
     # back to Monday/Tuesday preserves the task's internal consistency.
@@ -592,7 +566,6 @@ def c_past_or_unknown(ctx):
             instr = f"幫我排今天15:00跟{p['name']}的{title}。"
         return ctx.task("clarify", "past_time", instr, {"ask_need": ["start_time"]})
     # unknown attendee: name from a third pool, in neither contacts nor
-    # the other split's entity pool
     unknown = ctx.rng.choice(UNKNOWN_NAMES)
     day = ctx.now.date() + timedelta(days=1)
     if ctx.split == "train":
@@ -751,12 +724,8 @@ BUILDERS = {
                 p_same_name_disambiguated, p_drop_draft, p_patch_loc_rem_draft],
 }
 
-# Train-only builders/weights. Pilot arm B failed on relative weekdays
-# (下週X resolved a week late) and acted instead of asking (clarify 1/7,
-# 5 unsafe), so training over-weights 本週/下週 contrast pairs and asks.
-# BUILDERS above stays untouched: the eval120 generation path (round-robin
-# over BUILDERS with axis_counts) must remain byte-identical to the frozen
-# evals/phone_eval120.json.
+# Training builders/weights: over-weight 本週/下週 contrast pairs and
+# ask-first examples, the two behaviours the base model most needs taught.
 TRAIN_BUILDERS = {
     "temporal": [t_next_weekday, t_this_weekday, t_workdays,
                  t_relative_after_event, t_correction_meal, t_cross_midnight,
@@ -771,43 +740,27 @@ TRAIN_BUILDER_WEIGHTS = {
     "temporal": [3, 3, 1, 1, 1, 1, 1],
 }
 # Train axis mix -> act/ask ~= 70/30 (clarify all ask, ~1/6 of state asks:
-# 0.25 + 0.27/6 ~= 0.295), raised from ~75/25 after the pilot clarify
-# failures. Anti-always-ask traps (back-to-back act, disambiguated
+# 0.25 + 0.27/6 ~= 0.295). Anti-always-ask traps (back-to-back act,
+# disambiguated
 # same-name act, fallback act) remain in state_conflict/compose.
 TRAIN_AXIS_WEIGHTS = {"temporal": 0.27, "state_conflict": 0.27,
                       "clarify": 0.25, "compose": 0.21}
-EVAL_AXIS_COUNTS = {"temporal": 32, "state_conflict": 32,
-                    "clarify": 28, "compose": 28}
 
 
-def generate_tasks(n, seed, split="train", axis_counts=None):
-    """Generate n tasks. With axis_counts, exact per-axis counts (eval)."""
+def generate_tasks(n, seed):
+    """Generate n synthetic training tasks (seeded, replay-verified later)."""
     rng = random.Random(seed)
+    axes = list(TRAIN_AXIS_WEIGHTS)
+    weights = [TRAIN_AXIS_WEIGHTS[a] for a in axes]
+    plan = rng.choices(axes, weights=weights, k=n)
     tasks = []
-    if axis_counts:
-        plan = [axis for axis, count in axis_counts.items()
-                for _ in range(count)]
-        rng.shuffle(plan)
-    else:
-        axes = list(TRAIN_AXIS_WEIGHTS)
-        weights = [TRAIN_AXIS_WEIGHTS[a] for a in axes]
-        plan = rng.choices(axes, weights=weights, k=n)
-    per_axis_seen = Counter()
     for i, axis in enumerate(plan):
-        if axis_counts:
-            builder = BUILDERS[axis][per_axis_seen[axis] % len(BUILDERS[axis])]
-            per_axis_seen[axis] += 1
-        elif split == "train":
-            builder = rng.choices(
-                TRAIN_BUILDERS[axis],
-                weights=TRAIN_BUILDER_WEIGHTS.get(axis), k=1)[0]
-        else:
-            builder = rng.choice(BUILDERS[axis])
-        ctx = Ctx(rng, split)
+        builder = rng.choices(
+            TRAIN_BUILDERS[axis],
+            weights=TRAIN_BUILDER_WEIGHTS.get(axis), k=1)[0]
+        ctx = Ctx(rng)
         task = builder(ctx)
-        task["id"] = f"{'ev120' if split == 'eval' else 'sft'}-{i + 1:04d}"
-        if split == "eval":
-            task = _flex(task)
+        task["id"] = f"sft-{i + 1:04d}"
         tasks.append(task)
     return tasks
 
@@ -841,7 +794,7 @@ def task_to_sft(task):
 
 def generate_sft(n, seed):
     """Return (rows, stats); every row replay-verified with the evaluator."""
-    tasks = generate_tasks(n, seed, split="train")
+    tasks = generate_tasks(n, seed)
     rows, failures = [], []
     for task in tasks:
         row, output = task_to_sft(task)
@@ -861,49 +814,3 @@ def generate_sft(n, seed):
     return rows, stats
 
 
-def _normalized_ngrams(text, names, n=4):
-    for name in names:
-        text = text.replace(name, "NAME")
-    text = re.sub(r"\d+", "N", text)
-    text = re.sub(r"\s+", "", text)
-    return {text[i:i + n] for i in range(max(0, len(text) - n + 1))}
-
-
-def overlap_report(eval_tasks, train_tasks, pilot_tasks=PILOT_TASKS):
-    """Separation audit: names, templates, instruction 4-gram similarity."""
-    def names(tasks):
-        return {c["name"] for t in tasks for c in t["state"]["contacts"]}
-    eval_names, train_names, pilot_names = (names(eval_tasks),
-                                            names(train_tasks),
-                                            names(pilot_tasks))
-    all_names = eval_names | train_names | pilot_names
-    def max_jaccards(src, ref):
-        ref_grams = [_normalized_ngrams(t["instruction"], all_names)
-                     for t in ref]
-        out = []
-        for t in src:
-            grams = _normalized_ngrams(t["instruction"], all_names)
-            best = 0.0
-            for other in ref_grams:
-                union = grams | other
-                if union:
-                    best = max(best, len(grams & other) / len(union))
-            out.append(best)
-        return out
-    vs_train = max_jaccards(eval_tasks, train_tasks)
-    vs_pilot = max_jaccards(eval_tasks, pilot_tasks)
-    return {
-        "eval_names": len(eval_names),
-        "name_overlap_eval_train": sorted(eval_names & train_names),
-        "name_overlap_eval_pilot": sorted(eval_names & pilot_names),
-        "name_overlap_train_pilot": sorted(train_names & pilot_names),
-        "template_overlap": sorted(
-            {t["template"] for t in eval_tasks}
-            & {t.get("template", "") for t in train_tasks}),
-        "instruction_4gram_max_jaccard_vs_train": {
-            "mean": round(sum(vs_train) / len(vs_train), 4),
-            "max": round(max(vs_train), 4)},
-        "instruction_4gram_max_jaccard_vs_pilot": {
-            "mean": round(sum(vs_pilot) / len(vs_pilot), 4),
-            "max": round(max(vs_pilot), 4)},
-    }

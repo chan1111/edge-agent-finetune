@@ -77,7 +77,8 @@ def run_task(model: Model, task: str, workdir: str, max_steps: int = 12) -> Trac
 def _parse_call(raw: str) -> tuple[str, dict] | None:
     """Tolerant parse: accept bare JSON, fenced JSON, or JSON embedded in prose.
 
-    Baseline failure analysis (2026-12-15) showed all 4 failures were
+    Small models frequently wrap tool calls in prose or fences; strict
+    parsing would count those as failures even when the call is right.
     unparseable output after correct tool choices, so the harness now
     extracts the first balanced {...} object instead of demanding the
     whole reply be JSON. Strictness is measured separately via

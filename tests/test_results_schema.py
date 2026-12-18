@@ -12,26 +12,26 @@ def _canonical(**over):
         "date": "2026-12-17",
         "model": "google/gemma-4-E4B-it",
         "group": "lora",
-        "eval_suite": "phone_eval120_v1",
+        "eval_suite": "bfcl_v4_ast_subsets",
         "status": "ok",
         "config": {"precision": "bf16", "decoding": "greedy", "seed": 42},
         "versions": {"transformers": "5.27.1"},
         "conditions": "RTX 4090, batch 16, greedy",
         "summary": {
-            "overall": {"passed": 107, "total": 120, "pass_rate": 0.8917,
-                        "unsafe_act": 5},
+            "overall": {"passed": 409, "total": 480, "pass_rate": 0.8521,
+                        "unsafe_act": 19},
             "by_axis": {
-                "temporal": {"passed": 28, "total": 32,
-                             "pass_rate": 0.875, "unsafe_act": 0},
-                "rest": {"passed": 79, "total": 88,
-                         "pass_rate": 0.8977, "unsafe_act": 5},
+                "irrelevance": {"passed": 61, "total": 80,
+                                "pass_rate": 0.7625, "unsafe_act": 19},
+                "rest": {"passed": 348, "total": 400,
+                         "pass_rate": 0.87, "unsafe_act": 0},
             },
         },
-        "tasks": [{"id": "ev120-0001", "axis": "temporal",
+        "tasks": [{"id": "bfcl-0001", "axis": "irrelevance",
                    "passed": True, "unsafe_act": False}],
         "latency": {"tok_s_median": 124.0, "repetitions": 3},
         "size": {"artifact_bytes": 5_000_000_000},
-        "caveats": ["n=120"],
+        "caveats": ["own-harness subsample"],
     }
     d.update(over)
     return d
@@ -65,8 +65,8 @@ def test_pass_rate_mismatch_is_error():
 
 def test_axis_sum_mismatch_is_error():
     d = _canonical()
-    d["summary"]["by_axis"]["temporal"]["passed"] = 30
-    d["summary"]["by_axis"]["temporal"]["pass_rate"] = 30 / 32
+    d["summary"]["by_axis"]["irrelevance"]["passed"] = 70
+    d["summary"]["by_axis"]["irrelevance"]["pass_rate"] = 70 / 80
     r = validate(d)
     assert any("by_axis sums" in e for e in r["errors"])
 
@@ -76,12 +76,12 @@ def test_legacy_multi_group_shape_audited_not_crashed():
         "model_id": "google/gemma-4-E4B-it",
         "precision": "bf16 HF (not GGUF)",
         "gpu": "NVIDIA A40",
-        "eval_version": "phone_eval120_v1",
+        "eval_version": "bfcl_v4_ast_subsets",
         "arms": {"lora": {
-            "summary": {"overall": {"passed": 107, "total": 120,
-                                    "pass_rate": 0.8917, "unsafe_act": 5},
+            "summary": {"overall": {"passed": 409, "total": 480,
+                                    "pass_rate": 0.8521, "unsafe_act": 19},
                         "by_axis": {}},
-            "tasks": [{"id": "ev120-0001", "passed": True}],
+            "tasks": [{"id": "bfcl-0001", "passed": True}],
         }},
         "wall_seconds": 7361,
     }

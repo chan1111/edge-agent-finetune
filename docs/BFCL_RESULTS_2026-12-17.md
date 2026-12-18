@@ -25,10 +25,7 @@ The adapter evaluated here is public on Hugging Face:
   substituted. Scores are therefore not comparable to published BFCL
   numbers that use the full category set.
 - LoRA was retrained for this run with the same data, seed and config
-  as the original Phase 2 run. Before BFCL, eval120 was reproduced
-  exactly: base 3/120, LoRA 107/120, with identical per-axis
-  breakdown, so the retrained adapter matches the original
-  behaviourally on that suite.
+  as the original training run (see `docs/TRAINING.md`).
 - Hardware/cost: NVIDIA RTX A6000 (Secure, US$0.69/hr), total spend
   approx. US$1.77 against a US$2 cap (detail in the raw JSON).
 - Raw per-task BFCL outputs were downloaded from the pod and locally
@@ -54,8 +51,7 @@ vs LoRA 14.
 
 Failure reasons (counts can overlap per task): parse errors drop from 75
 (base) to 5 (LoRA) — most of the gain is output-format compliance,
-consistent with the Phase 1/2 finding. Wrong-value errors do not
-improve (33 base / 36 M).
+Wrong-value errors do not improve (33 base / 36 LoRA).
 
 ## Honest caveats
 
@@ -65,11 +61,12 @@ improve (33 base / 36 M).
   margin as indicative, not precise.
 - LoRA regresses on `irrelevance` (61 vs base 67;
   irrelevance-called 19): it is more willing to call a tool when it
-  should not. That trade-off is real and matches the residual unsafe
-  count on eval120 (5/120, all schedule-conflict cases).
+  should not. That trade-off is real; runtime guardrails are still
+  needed.
 - BFCL here measures single-turn AST function calling in English. It
-  does not measure the Traditional-Chinese phone-assistant behaviour,
-  clarification policy, or on-device latency/quantization; those are
-  eval120 and the (not yet done) GGUF sweep respectively.
+  does not measure Traditional-Chinese phone-assistant behaviour,
+  clarification policy, or on-device latency/quantization. The
+  ask-vs-act decision is targeted separately by the When2Call +
+  BFCL safety-subset external evaluation.
 - Adapter weights are not in this repo; they are on Hugging Face (link
   above) with sha256 recorded in `results/bfcl_2026-12-17.json`.

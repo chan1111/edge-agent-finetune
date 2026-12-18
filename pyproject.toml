@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "edge-agent-finetune"
 version = "0.1.0"
-description = "LoRA fine-tune a small open-source LLM for on-device agent task execution, with deterministic evals and a quantization sweep."
+description = "LoRA fine-tune a small open-source LLM for on-device agent task execution, evaluated on external benchmarks (BFCL, When2Call)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

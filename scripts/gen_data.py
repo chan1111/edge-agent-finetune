@@ -1,7 +1,6 @@
 """Generate verified synthetic tool-calling trajectories for LoRA SFT.
 
-Weighted toward the failure modes measured in the Phase 0 baseline
-(2026-12-15, docs/BASELINE_FAILURES.md) and the two axes added after it:
+Weighted toward the failure modes that matter for tool-calling agents:
 
 - format_long_write (30%): long content with quotes, newlines, braces and
   markdown embedded in strict-JSON write_file calls; strict-JSON finish.
@@ -15,8 +14,8 @@ Every trajectory is verified before it is kept: the assistant tool calls
 are replayed against the real sandboxed tools in a temp workdir seeded with
 the example's ``setup`` files, and the generated "Tool result:" messages
 must match what the tools actually return. Examples that fail replay are
-dropped. Names and values are randomized and deliberately disjoint from the
-eval tasks (src/edge_agent/tasks_v2.py) to avoid train/eval contamination.
+dropped. Names and values are randomized. This is training data only;
+model evaluation uses external benchmarks (BFCL, When2Call).
 
 Output JSONL: {"category", "setup", "messages"} per line. Trainers should
 use ``messages`` only; ``setup`` is kept for reproducibility/replay.

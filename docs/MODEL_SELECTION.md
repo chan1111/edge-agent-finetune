@@ -21,7 +21,7 @@ step actually executable and measurable:
 | Model | Verdict |
 |---|---|
 | Qwen3-4B-Instruct-2507 | Strong tool calling and Chinese, clean non-thinking mode. Close second; Gemma 4 won on QAT checkpoints and multimodal edge story. |
-| Meta Muse Glimmer 30B | Purpose-built for on-device agents, Apache 2.0, speculative decoding. But 24GB memory floor and 30B fine-tuning cost break the "complete loop by one person" premise. Kept as a stretch comparison: same task suite, success rate vs. cost. |
+| Meta Muse Glimmer 30B | Purpose-built for on-device agents, Apache 2.0, speculative decoding. But 24GB memory floor and 30B fine-tuning cost break the "complete loop by one person" premise. Kept as a stretch comparison: same external benchmarks, success rate vs. cost. |
 | Phi-4-mini-instruct | MIT, strong per-parameter reasoning, ONNX-native. English-first; documented risk of hallucinating function names. |
 | Ministral 3 3B/8B | Native function calling, Apache 2.0. 8B weakens the edge story; 3B unlikely to beat Gemma 4 E4B. |
 | SmolLM3-3B | Lightest footprint, fully open training recipe. No Chinese support; thinking mode on by default. |

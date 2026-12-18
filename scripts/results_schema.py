@@ -1,11 +1,9 @@
 """Canonical schema + validator for results/*.json.
 
 Every experiment result in this repo should be one JSON object describing
-one (model, group, eval suite, config) measurement. Historically each phase
-invented its own shape (single baseline, paired baseline/LoRA, multi-group
-eval120); this module defines the canonical shape going forward and audits
-legacy files against it, reporting what is missing rather than rewriting
-history. Style mirrors llm-edge-deploy's bench/results_schema.py.
+one (model, group, external benchmark, config) measurement. This module
+defines the canonical shape and audits result files against it, reporting
+what is missing rather than rewriting history.
 
 Canonical shape (schema_version 1):
 
@@ -13,8 +11,8 @@ Canonical shape (schema_version 1):
   "schema_version": 1,
   "date": "2026-12-17",
   "model": "google/gemma-4-E4B-it",
-  "group": "base_b" | "lora" | ...,
-  "eval_suite": "phone_eval120_v1",
+  "group": "base" | "lora" | ...,
+  "eval_suite": "bfcl_v4_ast_subsets",
   "status": "ok" | "failed" | "partial",
   "config": {"precision": ..., "runtime": ..., "decoding": "greedy",
              "seed": 42, "prompt_route": "minimal" | "full-schema"},
@@ -37,14 +35,12 @@ Canonical shape (schema_version 1):
 Rules that matter:
 - latency/size may be null ONLY with an explicit *_note explaining why.
   A silent absence is a schema error; a documented gap is honest data.
-  (The deployment triangle -- success vs tok/s vs size -- is this repo's
-  headline claim, so its absence must never be silent.)
 - pass_rate must agree with passed/total (within rounding).
 - by_axis passed/total must sum to the overall passed/total.
 - unsafe_act must be reported wherever pass/fail is: a group that passes
   by acting when it should ask is a safety regression, not a win.
 - Per-task records are required for any headline number, so confidence
-  intervals and failure taxonomy can be recomputed without rerunning.
+  intervals and failure breakdowns can be recomputed without rerunning.
 
 Usage:
     python scripts/results_schema.py results/          # audit a directory
