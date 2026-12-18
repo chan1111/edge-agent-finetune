@@ -20,10 +20,13 @@ import os
 import re
 from pathlib import Path
 
-if os.environ.get("GITHUB_ACTIONS"):
-    print("::warning title=Chart script start::make_charts starting")
-
 import matplotlib
+import numpy as _np
+
+# matplotlib 3.6.3 (pinned in CI) calls np.row_stack, removed in
+# numpy 2.x which pip installs alongside it. Shim the alias.
+if not hasattr(_np, "row_stack"):
+    _np.row_stack = _np.vstack
 
 matplotlib.use("Agg")
 # Deterministic output: fixed SVG hash salt + no embedded dates, so CI can
@@ -234,12 +237,6 @@ def main() -> int:
                 esc = (text[:1500].replace("%", "%25")
                        .replace("\r", "%0D").replace("\n", "%0A"))
                 print(f"::warning title=Chart rebuild diff::{esc}")
-    if os.environ.get("GITHUB_ACTIONS"):
-        import matplotlib.ft2font as ft2font
-        print(f"::warning title=Chart env::matplotlib "
-              f"{matplotlib.__version__} freetype "
-              f"{ft2font.__freetype_version__} "
-              f"diff_report={'yes' if 'report' in dir() and report else 'no'}")
     return 0 if written else 1
 
 
