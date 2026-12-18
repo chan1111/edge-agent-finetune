@@ -2,7 +2,7 @@
 
 Fine-tune a small open-source LLM for **on-device agent task execution**, then measure the full trade-off that matters at the edge: task success rate vs. latency, memory, and model size after quantization.
 
-> Status: Phase 2 + external BFCL + eval480 + GGUF quantization triangle measured. Traditional-Chinese phone-assistant eval120 (bf16, greedy): base 3/120 (minimal prompt) / 26/120 (full schema prompt) → LoRA-P **105/120**, LoRA-M **107/120** (difference inside noise, McNemar p = 0.754); eval480: base 17/480 → LoRA-P **416/480**, LoRA-M **425/480** (McNemar p = 0.20, still indistinguishable). GGUF Q8_0 keeps accuracy (LoRA-P 105/120, LoRA-M 112/120, ~85 tok/s, 7.97 GB); Q4_K_M drops both LoRA groups to 91/120 (~115 tok/s, 5.30 GB) and LoRA-P unsafe acts rise 4 → 12 (A40 server GPU, not on-device). BFCL v4 AST subsets (own harness, 480 tasks/group): base 350/480 → LoRA-P **390/480** → LoRA-M **409/480**. Adapters are public on Hugging Face: [LoRA-P](https://huggingface.co/swcpeter/gemma4-e4b-phone-agent-lora-p) (Apache-2.0), [LoRA-M](https://huggingface.co/swcpeter/gemma4-e4b-phone-agent-lora-m) (CC BY-NC 4.0). Earlier: Gemma 4 E4B-it Q8_0 baseline 26/30 (86.7%), 124 tok/s, all 4 failures output-format ([`docs/BASELINE_FAILURES.md`](docs/BASELINE_FAILURES.md)); expanded 12-task bf16 suite baseline 10/12 → LoRA **12/12** ([`docs/LORA_RESULTS_2026-12-17.md`](docs/LORA_RESULTS_2026-12-17.md)).
+> Status: Phase 2 + external BFCL + eval480 + GGUF quantization triangle measured. Traditional-Chinese phone-assistant eval120 (bf16, greedy): base 3/120 (minimal prompt) / 26/120 (full schema prompt) → LoRA-P **105/120**, LoRA-M **107/120** (difference inside noise, McNemar p = 0.754); eval480: base 17/480 → LoRA-P **416/480**, LoRA-M **425/480** (McNemar p = 0.20, still indistinguishable). GGUF Q8_0 keeps accuracy (LoRA-P 105/120, LoRA-M 112/120, ~85 tok/s, 7.97 GB); Q4_K_M drops both LoRA groups to 91/120 (~115 tok/s, 5.30 GB) and LoRA-P unsafe acts rise 4 → 12 (A40 server GPU, not on-device). BFCL v4 AST subsets (own harness, 480 tasks/group): base 350/480 → LoRA-P **390/480** → LoRA-M **409/480**. The retained adapter is public on Hugging Face: [LoRA-M](https://huggingface.co/swcpeter/gemma4-e4b-phone-agent-lora-m) (CC BY-NC 4.0). The LoRA-P adapter was discarded on 2026-12-18; its historical results remain below. Earlier: Gemma 4 E4B-it Q8_0 baseline 26/30 (86.7%), 124 tok/s, all 4 failures output-format ([`docs/BASELINE_FAILURES.md`](docs/BASELINE_FAILURES.md)); expanded 12-task bf16 suite baseline 10/12 → LoRA **12/12** ([`docs/LORA_RESULTS_2026-12-17.md`](docs/LORA_RESULTS_2026-12-17.md)).
 
 ## Why this project
 
@@ -149,11 +149,11 @@ suite is now saturated. This bf16/12-task result is **not directly
 comparable** to the earlier GGUF Q8_0 30-task baseline (26/30, 86.7%,
 124 tok/s); different suite, different precision, different runtime.
 
-Adapters: [LoRA-P](https://huggingface.co/swcpeter/gemma4-e4b-phone-agent-lora-p)
-(Apache-2.0) and
+Retained adapter:
 [LoRA-M](https://huggingface.co/swcpeter/gemma4-e4b-phone-agent-lora-m)
-(CC BY-NC 4.0, external-data restriction on the model card). Weights
-live on Hugging Face, not in this repo.
+(CC BY-NC 4.0, external-data restriction on the model card). The LoRA-P
+adapter was discarded on 2026-12-18; its historical results remain in
+this README. Weights live on Hugging Face, not in this repo.
 
 ## Roadmap
 
