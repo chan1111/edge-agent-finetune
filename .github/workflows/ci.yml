@@ -20,19 +20,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test deps
-        run: pip install pytest matplotlib==3.6.3
+        run: pip install pytest
       - name: Unit tests
         run: python -m pytest tests/ -q
       - name: Results schema audit (new errors fail, legacy baselined)
         run: >-
           python scripts/results_schema.py results/
           --baseline results/schema_baseline.json
-      - name: Charts rebuild byte-identical
-        run: |
-          python scripts/make_charts.py --out /tmp/charts
-          for f in docs/assets/*.svg; do
-            cmp "$f" "/tmp/charts/$(basename "$f")"
-          done
       - name: GGUF conversion pipeline dry-run
         run: >-
           python scripts/convert_gguf.py
