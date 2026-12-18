@@ -41,10 +41,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 GROUP_LABELS = {
     "base_a": "Base\n(minimal prompt)",
     "base_b": "Base\n(full schema prompt)",
-    "lora_p": "LoRA-P\n(private data)",
     "lora_m": "LoRA-M\n(private + external)",
 }
-GROUP_ORDER = ["base_a", "base_b", "lora_p", "lora_m"]
+GROUP_ORDER = ["base_a", "base_b", "lora_m"]
 
 
 def wilson(passed: int, total: int, z: float = 1.96) -> tuple[float, float]:
@@ -121,7 +120,7 @@ def chart_eval120_groups(data: dict, out: Path) -> list[Path]:
                   error_kw={"ecolor": "#000000",
                             "markerfacecolor": "none",
                             "markeredgecolor": "#000000"},
-                  color=["#b0b0b0", "#7aa6c2", "#2e7d5b", "#66bb8a"])
+                  color=["#b0b0b0", "#7aa6c2", "#2e7d5b"])
     for bar, lab in zip(bars, labels):
         ax.annotate(lab, (bar.get_x() + bar.get_width() / 2,
                           bar.get_height()),

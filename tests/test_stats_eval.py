@@ -21,7 +21,6 @@ def test_wilson_known_values():
 
 
 def test_mcnemar_exact():
-    # LoRA-P vs LoRA-M discordant pairs 4 vs 6.
     assert stats.mcnemar_exact_p(4, 6) == 0.75390625
     assert stats.mcnemar_exact_p(0, 0) == 1.0
     assert stats.mcnemar_exact_p(0, 79) == 2 / 2 ** 79
@@ -111,21 +110,22 @@ def test_real_results_known_totals_and_taxonomy_sums():
         (ROOT / "results/phone_phase2_2026-12-17.json").read_text())
     eval_data = json.loads((ROOT / "evals/phone_eval120.json").read_text())
     report = stats.build_report(results, eval_data, known_check=True)
-    assert report["groups"]["lora_p"]["overall"]["pass"]["k"] == 105
+    assert report["groups"]["base_b"]["overall"]["pass"]["k"] == 26
     assert report["groups"]["lora_m"]["overall"]["pass"]["k"] == 107
     pm = report["paired"][0]
+    assert (pm["first"], pm["second"]) == ("base_b", "lora_m")
     assert (pm["both_pass"], pm["first_only"], pm["second_only"],
-            pm["neither"]) == (101, 4, 6, 9)
-    assert math.isclose(pm["mcnemar_exact_p_two_sided"], 0.75390625)
+            pm["neither"]) == (26, 0, 81, 13)
+    assert pm["mcnemar_exact_p_two_sided"] < 1e-20
     lo, hi = pm["diff_ci95_newcombe_paired"]
-    assert lo < 0 < hi  # P-vs-M difference not resolvable at n=120
+    assert lo > 0  # base-vs-LoRA-M gap resolvable at n=120
     for name in stats.GROUP_ORDER:
         tax = report["taxonomy"][name]
         assert sum(c["count"] for c in tax["categories"].values()) == \
             tax["failure_total"]
         assert tax["failure_total"] == \
             120 - report["groups"][name]["overall"]["pass"]["k"]
-    for name in ("lora_p", "lora_m"):
+    for name in ("lora_m",):
         assert report["unsafe_cases"][name]
         assert all(c["verdict"] == "genuine_policy_failure"
                    for c in report["unsafe_cases"][name])

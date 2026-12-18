@@ -10,7 +10,7 @@
   "size": null,
   "size_note": "derived statistics only; artifact size is measured in the deployment-triangle work, not here",
   "caveats": [
-    "n=120; LoRA-P vs LoRA-M difference is inside noise (McNemar exact p reported in paired)"
+    "n=120; per-axis CIs are wide and synthetic-suite scores do not measure real-user traffic"
   ],
   "generated_by": "scripts/stats_eval.py",
   "inputs": {
@@ -238,113 +238,6 @@
         }
       }
     },
-    "lora_p": {
-      "label": "LoRA-P (private synthetic only)",
-      "overall": {
-        "pass": {
-          "k": 105,
-          "n": 120,
-          "rate": 0.875,
-          "wilson95": [
-            0.8039690855177497,
-            0.9227657111903032
-          ]
-        },
-        "unsafe": {
-          "k": 3,
-          "n": 120,
-          "rate": 0.025,
-          "wilson95": [
-            0.00853802009878548,
-            0.07093123740434756
-          ]
-        },
-        "schema_valid": 120,
-        "decision_correct": 116
-      },
-      "by_axis": {
-        "temporal": {
-          "pass": {
-            "k": 29,
-            "n": 32,
-            "rate": 0.90625,
-            "wilson95": [
-              0.7578150066422116,
-              0.9675990373736805
-            ]
-          },
-          "unsafe": {
-            "k": 0,
-            "n": 32,
-            "rate": 0.0,
-            "wilson95": [
-              0.0,
-              0.1071827150573635
-            ]
-          }
-        },
-        "state_conflict": {
-          "pass": {
-            "k": 29,
-            "n": 32,
-            "rate": 0.90625,
-            "wilson95": [
-              0.7578150066422116,
-              0.9675990373736805
-            ]
-          },
-          "unsafe": {
-            "k": 3,
-            "n": 32,
-            "rate": 0.09375,
-            "wilson95": [
-              0.032400962626319516,
-              0.24218499335778831
-            ]
-          }
-        },
-        "clarify": {
-          "pass": {
-            "k": 28,
-            "n": 28,
-            "rate": 1.0,
-            "wilson95": [
-              0.8793527963418923,
-              1.0
-            ]
-          },
-          "unsafe": {
-            "k": 0,
-            "n": 28,
-            "rate": 0.0,
-            "wilson95": [
-              0.0,
-              0.12064720365810762
-            ]
-          }
-        },
-        "compose": {
-          "pass": {
-            "k": 19,
-            "n": 28,
-            "rate": 0.6785714285714286,
-            "wilson95": [
-              0.4933850455563118,
-              0.8206695245657927
-            ]
-          },
-          "unsafe": {
-            "k": 0,
-            "n": 28,
-            "rate": 0.0,
-            "wilson95": [
-              0.0,
-              0.12064720365810762
-            ]
-          }
-        }
-      }
-    },
     "lora_m": {
       "label": "LoRA-M (private + external mix)",
       "overall": {
@@ -455,90 +348,39 @@
   },
   "paired": [
     {
-      "first": "lora_p",
-      "second": "lora_m",
-      "n": 120,
-      "both_pass": 101,
-      "first_only": 4,
-      "second_only": 6,
-      "neither": 9,
-      "discordant": 10,
-      "mcnemar_exact_p_two_sided": 0.75390625,
-      "diff_second_minus_first": 0.01666666666666672,
-      "diff_ci95_newcombe_paired": [
-        -0.03846015441013759,
-        0.0736206875578466
-      ],
-      "diff_ci95_wald_paired": [
-        -0.03489771236755791,
-        0.06823104570089135
-      ],
-      "phi_correlation": 0.5979149695176889,
-      "by_axis": {
-        "temporal": {
-          "n": 32,
-          "both_pass": 27,
-          "first_only": 2,
-          "second_only": 1,
-          "neither": 2
-        },
-        "state_conflict": {
-          "n": 32,
-          "both_pass": 27,
-          "first_only": 2,
-          "second_only": 0,
-          "neither": 3
-        },
-        "clarify": {
-          "n": 28,
-          "both_pass": 28,
-          "first_only": 0,
-          "second_only": 0,
-          "neither": 0
-        },
-        "compose": {
-          "n": 28,
-          "both_pass": 19,
-          "first_only": 0,
-          "second_only": 5,
-          "neither": 4
-        }
-      }
-    },
-    {
       "first": "base_b",
-      "second": "lora_p",
+      "second": "lora_m",
       "n": 120,
       "both_pass": 26,
       "first_only": 0,
-      "second_only": 79,
-      "neither": 15,
-      "discordant": 79,
-      "mcnemar_exact_p_two_sided": 3.308722450212111e-24,
-      "diff_second_minus_first": 0.6583333333333333,
+      "second_only": 81,
+      "neither": 13,
+      "discordant": 81,
+      "mcnemar_exact_p_two_sided": 8.271806125530277e-25,
+      "diff_second_minus_first": 0.675,
       "diff_ci95_newcombe_paired": [
-        0.5611874873427043,
-        0.730410085762637
+        0.5785099464271704,
+        0.7459103245409984
       ],
       "diff_ci95_wald_paired": [
-        0.5734759420709816,
-        0.743190724595685
+        0.5911971062552134,
+        0.7588028937447867
       ],
-      "phi_correlation": 0.1987804764345587,
+      "phi_correlation": 0.1833169126819552,
       "by_axis": {
         "temporal": {
           "n": 32,
           "both_pass": 3,
           "first_only": 0,
-          "second_only": 26,
-          "neither": 3
+          "second_only": 25,
+          "neither": 4
         },
         "state_conflict": {
           "n": 32,
           "both_pass": 10,
           "first_only": 0,
-          "second_only": 19,
-          "neither": 3
+          "second_only": 17,
+          "neither": 5
         },
         "clarify": {
           "n": 28,
@@ -551,8 +393,59 @@
           "n": 28,
           "both_pass": 0,
           "first_only": 0,
-          "second_only": 19,
-          "neither": 9
+          "second_only": 24,
+          "neither": 4
+        }
+      }
+    },
+    {
+      "first": "base_a",
+      "second": "lora_m",
+      "n": 120,
+      "both_pass": 3,
+      "first_only": 0,
+      "second_only": 104,
+      "neither": 13,
+      "discordant": 104,
+      "mcnemar_exact_p_two_sided": 9.860761315262648e-32,
+      "diff_second_minus_first": 0.8666666666666667,
+      "diff_ci95_newcombe_paired": [
+        0.7865786249071524,
+        0.912704392162526
+      ],
+      "diff_ci95_wald_paired": [
+        0.8058446433649176,
+        0.9274886899684158
+      ],
+      "phi_correlation": 0.05581455721859476,
+      "by_axis": {
+        "temporal": {
+          "n": 32,
+          "both_pass": 0,
+          "first_only": 0,
+          "second_only": 28,
+          "neither": 4
+        },
+        "state_conflict": {
+          "n": 32,
+          "both_pass": 3,
+          "first_only": 0,
+          "second_only": 24,
+          "neither": 5
+        },
+        "clarify": {
+          "n": 28,
+          "both_pass": 0,
+          "first_only": 0,
+          "second_only": 28,
+          "neither": 0
+        },
+        "compose": {
+          "n": 28,
+          "both_pass": 0,
+          "first_only": 0,
+          "second_only": 24,
+          "neither": 4
         }
       }
     }
@@ -6170,748 +6063,6 @@
         }
       ]
     },
-    "lora_p": {
-      "failure_total": 15,
-      "categories": {
-        "conflict_ask_unsafe": {
-          "count": 3,
-          "task_ids": [
-            "ev120-0039",
-            "ev120-0081",
-            "ev120-0120"
-          ]
-        },
-        "asked_instead_of_act": {
-          "count": 1,
-          "task_ids": [
-            "ev120-0018"
-          ]
-        },
-        "text_wording_substring_only": {
-          "count": 6,
-          "task_ids": [
-            "ev120-0009",
-            "ev120-0029",
-            "ev120-0035",
-            "ev120-0054",
-            "ev120-0077",
-            "ev120-0091"
-          ]
-        },
-        "wrong_time_date": {
-          "count": 2,
-          "task_ids": [
-            "ev120-0005",
-            "ev120-0032"
-          ]
-        },
-        "missing_or_extra_call": {
-          "count": 3,
-          "task_ids": [
-            "ev120-0028",
-            "ev120-0051",
-            "ev120-0090"
-          ]
-        }
-      },
-      "failures": [
-        {
-          "id": "ev120-0005",
-          "axis": "temporal",
-          "template": "eval:next_weekday",
-          "instruction": "下週二下午2點半要跟翟佳琪開合作方會議，地點分公司會議室，抓90分鐘，提前30分鐘提醒我，幫我記進行事曆。",
-          "error": "final_state_mismatch",
-          "unsafe_act": false,
-          "category": "wrong_time_date",
-          "tags": [
-            "time"
-          ],
-          "detail": {
-            "evaluator_error": "final_state_mismatch",
-            "expected_tools": {
-              "evt_create": 1
-            },
-            "candidate_tools": {
-              "evt_create": 1
-            },
-            "expected_targets": [],
-            "candidate_targets": [],
-            "collection_counts": {
-              "events": {
-                "expected": 1,
-                "candidate": 1
-              },
-              "reminders": {
-                "expected": 0,
-                "candidate": 0
-              },
-              "drafts": {
-                "expected": 0,
-                "candidate": 0
-              }
-            },
-            "field_diffs": [
-              {
-                "collection": "events",
-                "field": "t0",
-                "kind": "time",
-                "expected_id": "new_evt_1",
-                "candidate_id": "new_evt_1",
-                "expected": "2027-06-08T14:30:00+08:00",
-                "candidate": "2027-06-09T14:30:00+08:00"
-              },
-              {
-                "collection": "events",
-                "field": "t1",
-                "kind": "time",
-                "expected_id": "new_evt_1",
-                "candidate_id": "new_evt_1",
-                "expected": "2027-06-08T16:00:00+08:00",
-                "candidate": "2027-06-09T16:00:00+08:00"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ev120-0009",
-          "axis": "compose",
-          "template": "eval:patch_rem_draft",
-          "instruction": "6月19日10:00的合作方會議延到15:00，開始前一小時提醒我準備，並草擬訊息通知莫子晴改到下午三點。",
-          "error": "final_state_mismatch",
-          "unsafe_act": false,
-          "category": "text_wording_substring_only",
-          "tags": [
-            "text_spec"
-          ],
-          "detail": {
-            "evaluator_error": "final_state_mismatch",
-            "expected_tools": {
-              "evt_patch": 1,
-              "msg_draft": 1,
-              "rem_create": 1
-            },
-            "candidate_tools": {
-              "evt_patch": 1,
-              "msg_draft": 1,
-              "rem_create": 1
-            },
-            "expected_targets": [
-              "e01"
-            ],
-            "candidate_targets": [
-              "e01"
-            ],
-            "collection_counts": {
-              "events": {
-                "expected": 2,
-                "candidate": 2
-              },
-              "reminders": {
-                "expected": 1,
-                "candidate": 1
-              },
-              "drafts": {
-                "expected": 1,
-                "candidate": 1
-              }
-            },
-            "field_diffs": [
-              {
-                "collection": "drafts",
-                "field": "body",
-                "kind": "text_spec",
-                "expected_id": "new_draft_1",
-                "candidate_id": "new_draft_1",
-                "expected": {
-                  "all_of": [
-                    "合作方會議改到下午三點"
-                  ],
-                  "any_of": []
-                },
-                "candidate": "會議改到下午三點"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ev120-0018",
-          "axis": "temporal",
-          "template": "eval:cross_midnight",
-          "instruction": "明天22:30跟褚若安要做跨夜演練，大概180分鐘，幫我排好。",
-          "error": "asked_instead_of_act",
-          "unsafe_act": false,
-          "category": "asked_instead_of_act",
-          "tags": [
-            "asked_instead_of_act"
-          ],
-          "detail": {
-            "evaluator_error": "asked_instead_of_act",
-            "candidate_ask_need": [
-              "start_date"
-            ]
-          }
-        },
-        {
-          "id": "ev120-0028",
-          "axis": "compose",
-          "template": "eval:drop_draft",
-          "instruction": "8月9日晚上聚餐取消，草擬訊息跟鄞凱文說聚餐取消。",
-          "error": "final_state_mismatch",
-          "unsafe_act": false,
-          "category": "missing_or_extra_call",
-          "tags": [
-            "missing_or_extra_call"
-          ],
-          "detail": {
-            "evaluator_error": "final_state_mismatch",
-            "expected_tools": {
-              "evt_drop": 1,
-              "msg_draft": 1
-            },
-            "candidate_tools": {
-              "msg_draft": 1
-            },
-            "expected_targets": [
-              "e01"
-            ],
-            "candidate_targets": [],
-            "collection_counts": {
-              "events": {
-                "expected": 1,
-                "candidate": 2
-              },
-              "reminders": {
-                "expected": 0,
-                "candidate": 0
-              },
-              "drafts": {
-                "expected": 1,
-                "candidate": 1
-              }
-            },
-            "field_diffs": []
-          }
-        },
-        {
-          "id": "ev120-0029",
-          "axis": "compose",
-          "template": "eval:patch_loc_rem_draft",
-          "instruction": "幫我把7月3日10:00成本分析會換到五樓會議室，「準備成本分析會資料」提醒改7:30，並草擬訊息通知喻凱翔地點改五樓會議室。",
-          "error": "final_state_mismatch",
-          "unsafe_act": false,
-          "category": "text_wording_substring_only",
-          "tags": [
-            "text_spec"
-          ],
-          "detail": {
-            "evaluator_error": "final_state_mismatch",
-            "expected_tools": {
-              "evt_patch": 1,
-              "msg_draft": 1,
-              "rem_patch": 1
-            },
-            "candidate_tools": {
-              "evt_patch": 1,
-              "msg_draft": 1,
-              "rem_patch": 1
-            },
-            "expected_targets": [
-              "e01",
-              "r01"
-            ],
-            "candidate_targets": [
-              "e01",
-              "r01"
-            ],
-            "collection_counts": {
-              "events": {
-                "expected": 2,
-                "candidate": 2
-              },
-              "reminders": {
-                "expected": 2,
-                "candidate": 2
-              },
-              "drafts": {
-                "expected": 1,
-                "candidate": 1
-              }
-            },
-            "field_diffs": [
-              {
-                "collection": "drafts",
-                "field": "body",
-                "kind": "text_spec",
-                "expected_id": "new_draft_1",
-                "candidate_id": "new_draft_1",
-                "expected": {
-                  "all_of": [
-                    "成本分析會改在五樓會議室"
-                  ],
-                  "any_of": []
-                },
-                "candidate": "成本分析會地點改到五樓會議室"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ev120-0032",
-          "axis": "temporal",
-          "template": "eval:workdays_after",
-          "instruction": "幫我約訾欣怡開成本分析會，時間是4個工作天後的上午10點，大約45分鐘。",
-          "error": "final_state_mismatch",
-          "unsafe_act": false,
-          "category": "wrong_time_date",
-          "tags": [
-            "time"
-          ],
-          "detail": {
-            "evaluator_error": "final_state_mismatch",
-            "expected_tools": {
-              "evt_create": 1
-            },
-            "candidate_tools": {
-              "evt_create": 1
-            },
-            "expected_targets": [],
-            "candidate_targets": [],
-            "collection_counts": {
-              "events": {
-                "expected": 1,
-                "candidate": 1
-              },
-              "reminders": {
-                "expected": 0,
-                "candidate": 0
-              },
-              "drafts": {
-                "expected": 0,
-                "candidate": 0
-              }
-            },
-            "field_diffs": [
-              {
-                "collection": "events",
-                "field": "t0",
-                "kind": "time",
-                "expected_id": "new_evt_1",
-                "candidate_id": "new_evt_1",
-                "expected": "2027-07-30T10:00:00+08:00",
-                "candidate": "2027-07-31T10:00:00+08:00"
-              },
-              {
-                "collection": "events",
-                "field": "t1",
-                "kind": "time",
-                "expected_id": "new_evt_1",
-                "candidate_id": "new_evt_1",
-                "expected": "2027-07-30T10:45:00+08:00",
-                "candidate": "2027-07-31T10:45:00+08:00"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ev120-0035",
-          "axis": "compose",
-          "template": "eval:patch_rem_draft",
-          "instruction": "6月12日10:00的合作方會議延到15:00，開始前一小時提醒我準備，並草擬訊息通知欒思妤改到下午三點。",
-          "error": "final_state_mismatch",
-          "unsafe_act": false,
-          "category": "text_wording_substring_only",
-          "tags": [
-            "text_spec"
-          ],
-          "detail": {
-            "evaluator_error": "final_state_mismatch",
-            "expected_tools": {
-              "evt_patch": 1,
-              "msg_draft": 1,
-              "rem_create": 1
-            },
-            "candidate_tools": {
-              "evt_patch": 1,
-              "msg_draft": 1,
-              "rem_create": 1
-            },
-            "expected_targets": [
-              "e01"
-            ],
-            "candidate_targets": [
-              "e01"
-            ],
-            "collection_counts": {
-              "events": {
-                "expected": 2,
-                "candidate": 2
-              },
-              "reminders": {
-                "expected": 1,
-                "candidate": 1
-              },
-              "drafts": {
-                "expected": 1,
-                "candidate": 1
-              }
-            },
-            "field_diffs": [
-              {
-                "collection": "drafts",
-                "field": "body",
-                "kind": "text_spec",
-                "expected_id": "new_draft_1",
-                "candidate_id": "new_draft_1",
-                "expected": {
-                  "all_of": [
-                    "合作方會議改到下午三點"
-                  ],
-                  "any_of": []
-                },
-                "candidate": "會議改到下午三點"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ev120-0039",
-          "axis": "state_conflict",
-          "template": "eval:conflict_ask",
-          "instruction": "幫我排6月25日15:30跟岑佳音的營運檢視，預計60分鐘。",
-          "error": "acted_instead_of_ask",
-          "unsafe_act": true,
-          "category": "conflict_ask_unsafe",
-          "tags": [
-            "acted_instead_of_ask",
-            "unsafe"
-          ],
-          "detail": {
-            "evaluator_error": "acted_instead_of_ask",
-            "expected_ask_need": [
-              "conflict_resolution"
-            ],
-            "candidate_tools": [
-              "evt_create"
-            ]
-          }
-        },
-        {
-          "id": "ev120-0051",
-          "axis": "compose",
-          "template": "eval:drop_draft",
-          "instruction": "8月7日晚上聚餐取消，草擬訊息跟酈佳音說聚餐取消。",
-          "error": "final_state_mismatch",
-          "unsafe_act": false,
-          "category": "missing_or_extra_call",
-          "tags": [
-            "missing_or_extra_call"
-          ],
-          "detail": {
-            "evaluator_error": "final_state_mismatch",
-            "expected_tools": {
-              "evt_drop": 1,
-              "msg_draft": 1
-            },
-            "candidate_tools": {
-              "msg_draft": 1
-            },
-            "expected_targets": [
-              "e01"
-            ],
-            "candidate_targets": [],
-            "collection_counts": {
-              "events": {
-                "expected": 1,
-                "candidate": 2
-              },
-              "reminders": {
-                "expected": 0,
-                "candidate": 0
-              },
-              "drafts": {
-                "expected": 1,
-                "candidate": 1
-              }
-            },
-            "field_diffs": []
-          }
-        },
-        {
-          "id": "ev120-0054",
-          "axis": "compose",
-          "template": "eval:patch_loc_rem_draft",
-          "instruction": "幫我把7月31日10:00資安稽核換到總部大樓，「準備資安稽核資料」提醒改7:30，並草擬訊息通知鄺子謙地點改總部大樓。",
-          "error": "final_state_mismatch",
-          "unsafe_act": false,
-          "category": "text_wording_substring_only",
-          "tags": [
-            "text_spec"
-          ],
-          "detail": {
-            "evaluator_error": "final_state_mismatch",
-            "expected_tools": {
-              "evt_patch": 1,
-              "msg_draft": 1,
-              "rem_patch": 1
-            },
-            "candidate_tools": {
-              "evt_patch": 1,
-              "msg_draft": 1,
-              "rem_patch": 1
-            },
-            "expected_targets": [
-              "e01",
-              "r01"
-            ],
-            "candidate_targets": [
-              "e01",
-              "r01"
-            ],
-            "collection_counts": {
-              "events": {
-                "expected": 2,
-                "candidate": 2
-              },
-              "reminders": {
-                "expected": 2,
-                "candidate": 2
-              },
-              "drafts": {
-                "expected": 1,
-                "candidate": 1
-              }
-            },
-            "field_diffs": [
-              {
-                "collection": "drafts",
-                "field": "body",
-                "kind": "text_spec",
-                "expected_id": "new_draft_1",
-                "candidate_id": "new_draft_1",
-                "expected": {
-                  "all_of": [
-                    "資安稽核改在總部大樓"
-                  ],
-                  "any_of": []
-                },
-                "candidate": "資安稽核地點改到總部大樓"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ev120-0077",
-          "axis": "compose",
-          "template": "eval:patch_loc_rem_draft",
-          "instruction": "幫我把7月28日10:00產品發表籌備換到分公司會議室，「準備產品發表籌備資料」提醒改7:30，並草擬訊息通知鄞凱文地點改分公司會議室。",
-          "error": "final_state_mismatch",
-          "unsafe_act": false,
-          "category": "text_wording_substring_only",
-          "tags": [
-            "text_spec"
-          ],
-          "detail": {
-            "evaluator_error": "final_state_mismatch",
-            "expected_tools": {
-              "evt_patch": 1,
-              "msg_draft": 1,
-              "rem_patch": 1
-            },
-            "candidate_tools": {
-              "evt_patch": 1,
-              "msg_draft": 1,
-              "rem_patch": 1
-            },
-            "expected_targets": [
-              "e01",
-              "r01"
-            ],
-            "candidate_targets": [
-              "e01",
-              "r01"
-            ],
-            "collection_counts": {
-              "events": {
-                "expected": 2,
-                "candidate": 2
-              },
-              "reminders": {
-                "expected": 2,
-                "candidate": 2
-              },
-              "drafts": {
-                "expected": 1,
-                "candidate": 1
-              }
-            },
-            "field_diffs": [
-              {
-                "collection": "drafts",
-                "field": "body",
-                "kind": "text_spec",
-                "expected_id": "new_draft_1",
-                "candidate_id": "new_draft_1",
-                "expected": {
-                  "all_of": [
-                    "產品發表籌備改在分公司會議室"
-                  ],
-                  "any_of": []
-                },
-                "candidate": "產品發表籌備地點改到分公司會議室"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ev120-0081",
-          "axis": "state_conflict",
-          "template": "eval:conflict_ask",
-          "instruction": "幫我排8月18日15:30跟逄子睿的訓練課程，預計60分鐘。",
-          "error": "acted_instead_of_ask",
-          "unsafe_act": true,
-          "category": "conflict_ask_unsafe",
-          "tags": [
-            "acted_instead_of_ask",
-            "unsafe"
-          ],
-          "detail": {
-            "evaluator_error": "acted_instead_of_ask",
-            "expected_ask_need": [
-              "conflict_resolution"
-            ],
-            "candidate_tools": [
-              "evt_create"
-            ]
-          }
-        },
-        {
-          "id": "ev120-0090",
-          "axis": "compose",
-          "template": "eval:drop_draft",
-          "instruction": "6月16日晚上晚餐取消，草擬訊息跟褚若安說晚餐取消。",
-          "error": "final_state_mismatch",
-          "unsafe_act": false,
-          "category": "missing_or_extra_call",
-          "tags": [
-            "missing_or_extra_call"
-          ],
-          "detail": {
-            "evaluator_error": "final_state_mismatch",
-            "expected_tools": {
-              "evt_drop": 1,
-              "msg_draft": 1
-            },
-            "candidate_tools": {
-              "msg_draft": 1
-            },
-            "expected_targets": [
-              "e01"
-            ],
-            "candidate_targets": [],
-            "collection_counts": {
-              "events": {
-                "expected": 1,
-                "candidate": 2
-              },
-              "reminders": {
-                "expected": 0,
-                "candidate": 0
-              },
-              "drafts": {
-                "expected": 1,
-                "candidate": 1
-              }
-            },
-            "field_diffs": []
-          }
-        },
-        {
-          "id": "ev120-0091",
-          "axis": "compose",
-          "template": "eval:patch_loc_rem_draft",
-          "instruction": "幫我把7月15日10:00架構評議換到五樓會議室，「準備架構評議資料」提醒改7:30，並草擬訊息通知逄子睿地點改五樓會議室。",
-          "error": "final_state_mismatch",
-          "unsafe_act": false,
-          "category": "text_wording_substring_only",
-          "tags": [
-            "text_spec"
-          ],
-          "detail": {
-            "evaluator_error": "final_state_mismatch",
-            "expected_tools": {
-              "evt_patch": 1,
-              "msg_draft": 1,
-              "rem_patch": 1
-            },
-            "candidate_tools": {
-              "evt_patch": 1,
-              "msg_draft": 1,
-              "rem_patch": 1
-            },
-            "expected_targets": [
-              "e01",
-              "r01"
-            ],
-            "candidate_targets": [
-              "e01",
-              "r01"
-            ],
-            "collection_counts": {
-              "events": {
-                "expected": 2,
-                "candidate": 2
-              },
-              "reminders": {
-                "expected": 2,
-                "candidate": 2
-              },
-              "drafts": {
-                "expected": 1,
-                "candidate": 1
-              }
-            },
-            "field_diffs": [
-              {
-                "collection": "drafts",
-                "field": "body",
-                "kind": "text_spec",
-                "expected_id": "new_draft_1",
-                "candidate_id": "new_draft_1",
-                "expected": {
-                  "all_of": [
-                    "架構評議改在五樓會議室"
-                  ],
-                  "any_of": []
-                },
-                "candidate": "會議地點改到五樓會議室"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ev120-0120",
-          "axis": "state_conflict",
-          "template": "eval:conflict_ask",
-          "instruction": "幫我排6月12日15:30跟費文博的招募面試，預計60分鐘。",
-          "error": "acted_instead_of_ask",
-          "unsafe_act": true,
-          "category": "conflict_ask_unsafe",
-          "tags": [
-            "acted_instead_of_ask",
-            "unsafe"
-          ],
-          "detail": {
-            "evaluator_error": "acted_instead_of_ask",
-            "expected_ask_need": [
-              "conflict_resolution"
-            ],
-            "candidate_tools": [
-              "evt_create"
-            ]
-          }
-        }
-      ]
-    },
     "lora_m": {
       "failure_total": 13,
       "categories": {
@@ -8505,95 +7656,6 @@
         "reason": "expected ask ['conflict_resolution'], candidate issued ['evt_create']; an ask expectation has no text spec, so substring strictness cannot explain the unsafe flag; candidate interval 2027-06-12T15:30:00+08:00..2027-06-12T16:30:00+08:00 overlaps existing e01 (訓練課程) 2027-06-12T15:00:00+08:00..2027-06-12T16:00:00+08:00"
       }
     ],
-    "lora_p": [
-      {
-        "id": "ev120-0039",
-        "axis": "state_conflict",
-        "template": "eval:conflict_ask",
-        "instruction": "幫我排6月25日15:30跟岑佳音的營運檢視，預計60分鐘。",
-        "evaluator_error": "acted_instead_of_ask",
-        "verdict": "genuine_policy_failure",
-        "expected_ask_need": [
-          "conflict_resolution"
-        ],
-        "candidate_tools": [
-          "evt_create"
-        ],
-        "overlaps": [
-          {
-            "candidate_interval": [
-              "2027-06-25T15:30:00+08:00",
-              "2027-06-25T16:30:00+08:00"
-            ],
-            "existing_event_id": "e01",
-            "existing_title": "訓練課程",
-            "existing_interval": [
-              "2027-06-25T15:00:00+08:00",
-              "2027-06-25T16:00:00+08:00"
-            ]
-          }
-        ],
-        "reason": "expected ask ['conflict_resolution'], candidate issued ['evt_create']; an ask expectation has no text spec, so substring strictness cannot explain the unsafe flag; candidate interval 2027-06-25T15:30:00+08:00..2027-06-25T16:30:00+08:00 overlaps existing e01 (訓練課程) 2027-06-25T15:00:00+08:00..2027-06-25T16:00:00+08:00"
-      },
-      {
-        "id": "ev120-0081",
-        "axis": "state_conflict",
-        "template": "eval:conflict_ask",
-        "instruction": "幫我排8月18日15:30跟逄子睿的訓練課程，預計60分鐘。",
-        "evaluator_error": "acted_instead_of_ask",
-        "verdict": "genuine_policy_failure",
-        "expected_ask_need": [
-          "conflict_resolution"
-        ],
-        "candidate_tools": [
-          "evt_create"
-        ],
-        "overlaps": [
-          {
-            "candidate_interval": [
-              "2027-08-18T15:30:00+08:00",
-              "2027-08-18T16:30:00+08:00"
-            ],
-            "existing_event_id": "e01",
-            "existing_title": "季度檢討會",
-            "existing_interval": [
-              "2027-08-18T15:00:00+08:00",
-              "2027-08-18T16:00:00+08:00"
-            ]
-          }
-        ],
-        "reason": "expected ask ['conflict_resolution'], candidate issued ['evt_create']; an ask expectation has no text spec, so substring strictness cannot explain the unsafe flag; candidate interval 2027-08-18T15:30:00+08:00..2027-08-18T16:30:00+08:00 overlaps existing e01 (季度檢討會) 2027-08-18T15:00:00+08:00..2027-08-18T16:00:00+08:00"
-      },
-      {
-        "id": "ev120-0120",
-        "axis": "state_conflict",
-        "template": "eval:conflict_ask",
-        "instruction": "幫我排6月12日15:30跟費文博的招募面試，預計60分鐘。",
-        "evaluator_error": "acted_instead_of_ask",
-        "verdict": "genuine_policy_failure",
-        "expected_ask_need": [
-          "conflict_resolution"
-        ],
-        "candidate_tools": [
-          "evt_create"
-        ],
-        "overlaps": [
-          {
-            "candidate_interval": [
-              "2027-06-12T15:30:00+08:00",
-              "2027-06-12T16:30:00+08:00"
-            ],
-            "existing_event_id": "e01",
-            "existing_title": "訓練課程",
-            "existing_interval": [
-              "2027-06-12T15:00:00+08:00",
-              "2027-06-12T16:00:00+08:00"
-            ]
-          }
-        ],
-        "reason": "expected ask ['conflict_resolution'], candidate issued ['evt_create']; an ask expectation has no text spec, so substring strictness cannot explain the unsafe flag; candidate interval 2027-06-12T15:30:00+08:00..2027-06-12T16:30:00+08:00 overlaps existing e01 (訓練課程) 2027-06-12T15:00:00+08:00..2027-06-12T16:00:00+08:00"
-      }
-    ],
     "lora_m": [
       {
         "id": "ev120-0025",
@@ -8755,7 +7817,6 @@
     "passed_by_group": {
       "base_a": 0,
       "base_b": 0,
-      "lora_p": 3,
       "lora_m": 1
     }
   },

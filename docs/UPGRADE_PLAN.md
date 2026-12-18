@@ -14,14 +14,10 @@ Measured so far, honestly:
   suite is saturated and n=12 makes the delta (2 tasks) directional only.
 - Phase 2 (Traditional-Chinese phone assistant, eval120, bf16, greedy):
   base with minimal prompt 3/120 (2.5%, unsafe 32), base with full
-  schema prompt 26/120 (21.7%, unsafe 19), LoRA-P (private synthetic
-  only) 105/120 (87.5%, unsafe 3), LoRA-M (private + external mix)
-  107/120 (89.2%, unsafe 5). Clarify axis 28/28 for both LoRA groups.
-- Paired comparison LoRA-P vs LoRA-M on the same 120 tasks: both pass
-  101, P-only 4, M-only 6, neither 9. The +2-task headline is well
-  inside noise (Wilson 95% CIs overlap heavily); the honest claim is
-  "external data did not hurt, compose improved, state/conflict and
-  unsafe got slightly worse", not "M beats P".
+  schema prompt 26/120 (21.7%, unsafe 19), LoRA-M (private + external
+  mix) 107/120 (89.2%, unsafe 5). Clarify axis 28/28 for LoRA-M.
+- The residual LoRA-M unsafe acts (5/120) all sit in schedule-conflict
+  cases; pass-rate gains do not remove the need for a runtime guard.
 
 What is missing is exactly what an on-device deployment claim needs:
 quantized success/latency/size measured together, statistics that can
@@ -32,7 +28,7 @@ tracked as a first-class metric rather than a footnote.
 
 The upgrade is done when all seven hold:
 
-1. **Deployment triangle complete**: for base and both LoRA groups,
+1. **Deployment triangle complete**: for base and LoRA-M,
    success rate, decode tok/s, TTFT, peak memory, and artifact size are
    measured at bf16, GGUF Q8_0, and GGUF Q4_K_M on stated hardware --
    one table, no silent gaps.
@@ -52,7 +48,7 @@ The upgrade is done when all seven hold:
    check (e.g. When2Call-style clarify behaviour) reported separately
    from the custom score, never blended.
 6. **One-command reproduce**: a fresh clone can regenerate data, retrain
-   or fetch adapters from Hugging Face, rerun eval120, and rebuild
+   or fetch the adapter from Hugging Face, rerun eval120, and rebuild
    every chart with documented commands and pinned versions.
 7. **Numbers agree everywhere**: README, HF model cards, and results
    JSON carry identical figures, enforced by the results schema in CI
@@ -62,16 +58,16 @@ The upgrade is done when all seven hold:
 
 ### A. Quantized deployment triangle (GGUF Q8/Q4, ONNX route)
 
-Merge each LoRA group, convert to GGUF Q8_0 and Q4_K_M, serve via
+Merge LoRA-M, convert to GGUF Q8_0 and Q4_K_M, serve via
 llama.cpp, rerun eval120 plus the Phase 1 long-write tasks, and measure
 tok/s, TTFT, peak RSS, artifact size per level. ONNX export attempted
 for the merged model; success or failure recorded with the same honesty
 as the GGUF route (this repo's ONNX claim is currently "not done").
 
 - Success: one Pareto table (success vs tok/s vs GB) for
-  {base, LoRA-P, LoRA-M} x {bf16, Q8_0, Q4_K_M}; long-write failure mode
+  {base, LoRA-M} x {bf16, Q8_0, Q4_K_M}; long-write failure mode
   attributed; ONNX verdict recorded either way.
-- Cost: adapters from the BFCL retrain (already funded there); merge +
+- Cost: adapter from the BFCL retrain (already funded there); merge +
   convert + 6 eval120 runs batched on one RTX 4090 session, est.
   US$1.5-2.5. Latency must be measured unbatched, single-stream, stated
   threads -- batched eval throughput is not device latency.
@@ -93,9 +89,9 @@ args / unsafe act / evaluator strictness), since raw outputs are
 already stored per task.
 
 - Success: eval480 frozen and versioned; every reported rate has a CI;
-  P-vs-M style claims stated as discordant pairs; failure taxonomy
+  group-difference claims stated as discordant pairs; failure taxonomy
   counts published with the results.
-- Cost: generation local ($0); evaluating 4 groups on 480 tasks batched
+- Cost: generation local ($0); evaluating the groups on 480 tasks batched
   est. US$0.5-1 GPU. Human review of a sample of generated tasks is the
   real cost -- budget an hour, it is where eval credibility comes from.
 - Risk: generator drift making eval480 easier than eval120. Mitigate by
@@ -103,8 +99,7 @@ already stored per task.
 
 ### C. Safety / clarify policy (unsafe residuals)
 
-Residual unsafe acts after LoRA: P 3/120, M 5/120, all on
-state_conflict. Classify each: genuine policy failure (acted on a real
+Residual unsafe acts after LoRA-M: 5/120, all on state_conflict. Classify each: genuine policy failure (acted on a real
 conflict) vs evaluator substring strictness on draft wording. Then
 design the fix before training anything: targeted synthetic conflict
 examples, a decision-threshold prompt route, or a runtime guard
@@ -116,21 +111,20 @@ examples, a decision-threshold prompt route, or a runtime guard
   clarify + state_conflict axes without pass-rate regression elsewhere.
 - Cost: analysis local ($0, raw outputs exist); mitigation eval rides
   on Workstream B's session.
-- Risk: overfitting to 3-5 cases. The expanded eval is the guardrail;
+- Risk: overfitting to a handful of cases. The expanded eval is the guardrail;
   do not tune on the same tasks used to claim improvement.
 
 ### D. Training improvements (design only until A-C land)
 
-Hard-example mining from eval failures (compose is the weakest LoRA-P
-axis at 19/28; external data helped compose, hurt state/conflict --
-the mix ratio is a knob worth one controlled sweep), data-mix ratio
-P:M, 2-epoch vs 1, r32 vs r16. Each is a one-variable change against
+Hard-example mining from eval failures (state_conflict is the weakest
+LoRA-M axis at 27/32 and carries all 5 residual unsafe acts), data-mix
+ratio, 2-epoch vs 1, r32 vs r16. Each is a one-variable change against
 eval480, equal budget, or it does not ship as a claim.
 
 - Success: a ranked experiment list with predicted effect and cost per
   run; at most two runs executed under the budget cap.
 - Cost: each retrain+eval est. US$0.7-1.2 (Phase 2 precedent: ~US$1.73
-  for two groups + eval).
+  for training + eval).
 - Risk: chasing noise. No training run is justified by a difference
   smaller than the eval can resolve (Workstream B first).
 

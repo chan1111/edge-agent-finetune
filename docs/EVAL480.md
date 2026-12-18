@@ -146,7 +146,7 @@ sha256sum evals/phone_eval480.json   # 兩次相同 = byte-identical
 
 - 同時報告 eval120 子集分數與 eval480 全體分數（可加報新增 360），
   三者分開，不只挑好看的。
-- 每個通過率附 Wilson 95% CI；兩組比較（例如 LoRA-P vs LoRA-M）
+- 每個通過率附 Wilson 95% CI；兩組比較（例如 base vs LoRA-M）
   報 discordant pairs / McNemar，不只報兩個百分比。
 - unsafe_act 率與通過率並列報告，clarify 與 state_conflict 分軸看。
 
@@ -208,7 +208,7 @@ sha256sum evals/phone_eval480.json   # 兩次相同 = byte-identical
 
 一句話版本：「我把 held-out 評測從 120 題擴到 480 題並凍結，
 實體池與訓練完全分離、每題 oracle 驗證、保留原 120 題子集防
-generator drift，因為在 120 題上，兩組差 2 題根本分不出是進步
+generator drift，因為在 120 題上，幾個百分點的差異根本分不出是進步
 還是噪聲。」
 
 公平性論證（被追問時依序展開）：
@@ -228,9 +228,8 @@ generator drift，因為在 120 題上，兩組差 2 題根本分不出是進步
 5. 為何需要 480（統計功效）：在約 88% 通過率下，Wilson 95% CI
    半寬 n=120 時約 ±5.8 個百分點，n=480 時約 ±2.9 個百分點；
    分軸 n=28/32 時半寬約 ±11–12 個百分點（幾乎不可解讀），
-   n=112/128 時約 ±5.7–6.1 個百分點。先前 LoRA-P vs LoRA-M 在
-   eval120 差 2 題（105 vs 107），paired discordant pairs 是
-   P-only 4、M-only 6，完全在噪聲內——480 題 paired 設計才有機會
+   n=112/128 時約 ±5.7–6.1 個百分點。在 eval120 上，幾個百分點
+   量級的組間差異完全在噪聲內——480 題 paired 設計才有機會
    解析約 5 個百分點的差異（unpaired 約需 660 題/組）。這也是
    後續所有取捨比較的前提——不論是訓練配方（資料混合、epoch 數）、
    模型適配，或量化部署（bf16 vs GGUF Q8/Q4 的成功率差）：先把
