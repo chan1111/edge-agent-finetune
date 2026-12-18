@@ -6355,7 +6355,7 @@
         }
       ]
     },
-    "lora_m": {
+    "lora": {
       "summary": {
         "overall": {
           "passed": 425,
@@ -16422,7 +16422,7 @@
         }
       ]
     },
-    "lora_m-Q8_0": {
+    "lora-Q8_0": {
       "summary": {
         "overall": {
           "passed": 112,
@@ -18280,7 +18280,7 @@
         }
       ]
     },
-    "lora_m-Q4_K_M": {
+    "lora-Q4_K_M": {
       "summary": {
         "overall": {
           "passed": 91,
@@ -20140,16 +20140,16 @@
     }
   },
   "sizes": {
-    "merged_lora_m_bytes": 15914661313,
+    "merged_lora_bytes": 15914661313,
     "base_hf_bytes": 16024810531,
     "base-Q8_0_bytes": 8003726560,
     "base-Q4_K_M_bytes": 5331584224,
-    "lora_m-Q8_0_bytes": 7972734560,
-    "lora_m-Q4_K_M_bytes": 5302281824
+    "lora-Q8_0_bytes": 7972734560,
+    "lora-Q4_K_M_bytes": 5302281824
   },
   "caveats": [
     "eval480 new 360 tasks not human spot-checked yet; difficulty may differ from eval120",
-    "GGUF chat template/thinking-off differs from HF bf16 eval; cross-runtime deltas include template effect, e.g. LoRA-M Q8_0 112/120 vs bf16 subset 107/120 is not evidence quantization improves accuracy",
+    "GGUF chat template/thinking-off differs from HF bf16 eval; cross-runtime deltas include template effect, e.g. LoRA Q8_0 112/120 vs bf16 subset 107/120 is not evidence quantization improves accuracy",
     "long-write suite recreated 10 tasks (original Phase 1 task definitions not retained); not comparable to original 30-task baseline",
     "latency/RSS measured on A40 server GPU with llama-server, not on-device"
   ]

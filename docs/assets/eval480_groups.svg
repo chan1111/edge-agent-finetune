@@ -406,8 +406,8 @@ z
       </g>
      </g>
      <g id="text_2">
-      <!-- LoRA-M -->
-      <g transform="translate(343.44 283.20) scale(0.1 -0.1)">
+      <!-- LoRA -->
+      <g transform="translate(349.45 283.20) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-4c" d="M 628 4666 
 L 1259 4666 
@@ -462,36 +462,11 @@ L 50 0
 L 1831 4666 
 z
 " transform="scale(0.02)"/>
-        <path id="DejaVuSans-2d" d="M 313 2009 
-L 1997 2009 
-L 1997 1497 
-L 313 1497 
-L 313 2009 
-z
-" transform="scale(0.02)"/>
-        <path id="DejaVuSans-4d" d="M 628 4666 
-L 1569 4666 
-L 2759 1491 
-L 3956 4666 
-L 4897 4666 
-L 4897 0 
-L 4281 0 
-L 4281 4097 
-L 3078 897 
-L 2444 897 
-L 1241 4097 
-L 1241 0 
-L 628 0 
-L 628 4666 
-z
-" transform="scale(0.02)"/>
        </defs>
        <use xlink:href="#DejaVuSans-4c"/>
        <use xlink:href="#DejaVuSans-6f" x="53.96"/>
        <use xlink:href="#DejaVuSans-52" x="115.14"/>
        <use xlink:href="#DejaVuSans-41" x="180.63"/>
-       <use xlink:href="#DejaVuSans-2d" x="246.79"/>
-       <use xlink:href="#DejaVuSans-4d" x="282.87"/>
       </g>
       <!-- (private + external) -->
       <g transform="translate(312.37 294.40) scale(0.1 -0.1)">
@@ -1142,6 +1117,13 @@ Q 1366 3272 1645 3428
 Q 1925 3584 2291 3584 
 Q 2894 3584 3203 3211 
 Q 3513 2838 3513 2113 
+z
+" transform="scale(0.02)"/>
+      <path id="DejaVuSans-2d" d="M 313 2009 
+L 1997 2009 
+L 1997 1497 
+L 313 1497 
+L 313 2009 
 z
 " transform="scale(0.02)"/>
       <path id="DejaVuSans-47" d="M 3809 666 

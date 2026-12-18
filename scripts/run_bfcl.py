@@ -1,4 +1,4 @@
-"""BFCL external evaluation: base vs LoRA-M, identical prompts.
+"""BFCL external evaluation: base vs LoRA, identical prompts.
 
 Categories (BFCL v4 AST, gorilla repo): simple_python, multiple, parallel,
 parallel_multiple, irrelevance, live_simple. multi_turn_miss_param dropped:
@@ -333,7 +333,7 @@ def main():
     ap.add_argument("--adapter-dir", default="/work/adapters")
     ap.add_argument("--out", default="/work/bfcl_result.json")
     ap.add_argument("--model", default="google/gemma-4-E4B-it")
-    ap.add_argument("--arms", default="base,lora_m")
+    ap.add_argument("--arms", default="base,lora")
     args = ap.parse_args()
 
     if args.selftest:

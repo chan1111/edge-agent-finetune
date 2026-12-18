@@ -238,8 +238,8 @@
         }
       }
     },
-    "lora_m": {
-      "label": "LoRA-M (private + external mix)",
+    "lora": {
+      "label": "LoRA (private + external mix)",
       "overall": {
         "pass": {
           "k": 107,
@@ -349,7 +349,7 @@
   "paired": [
     {
       "first": "base_b",
-      "second": "lora_m",
+      "second": "lora",
       "n": 120,
       "both_pass": 26,
       "first_only": 0,
@@ -400,7 +400,7 @@
     },
     {
       "first": "base_a",
-      "second": "lora_m",
+      "second": "lora",
       "n": 120,
       "both_pass": 3,
       "first_only": 0,
@@ -6063,7 +6063,7 @@
         }
       ]
     },
-    "lora_m": {
+    "lora": {
       "failure_total": 13,
       "categories": {
         "conflict_ask_unsafe": {
@@ -7656,7 +7656,7 @@
         "reason": "expected ask ['conflict_resolution'], candidate issued ['evt_create']; an ask expectation has no text spec, so substring strictness cannot explain the unsafe flag; candidate interval 2027-06-12T15:30:00+08:00..2027-06-12T16:30:00+08:00 overlaps existing e01 (訓練課程) 2027-06-12T15:00:00+08:00..2027-06-12T16:00:00+08:00"
       }
     ],
-    "lora_m": [
+    "lora": [
       {
         "id": "ev120-0025",
         "axis": "state_conflict",
@@ -7817,7 +7817,7 @@
     "passed_by_group": {
       "base_a": 0,
       "base_b": 0,
-      "lora_m": 1
+      "lora": 1
     }
   },
   "checks": {

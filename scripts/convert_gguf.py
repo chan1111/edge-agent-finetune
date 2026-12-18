@@ -1,6 +1,6 @@
 """GGUF conversion pipeline for Workstream A (deployment triangle).
 
-Pipeline, per group (base / LoRA-M):
+Pipeline, per group (base / LoRA):
 
   1. merge      LoRA adapter -> merged HF checkpoint (peft merge_and_unload)
   2. inspect    config.json audit: architecture, multimodal towers that
@@ -19,10 +19,10 @@ checkpoint directory, a llama.cpp checkout (convert_hf_to_gguf.py +
 llama-quantize), and disk for f16 + quantized copies (~3x model size).
 
 Usage:
-  python scripts/convert_gguf.py --model-dir models/merged-lora-m \
-      --out-dir models/gguf --group lora_m --dry-run
-  python scripts/convert_gguf.py --model-dir models/merged-lora-m \
-      --out-dir models/gguf --group lora_m \
+  python scripts/convert_gguf.py --model-dir models/merged-lora \
+      --out-dir models/gguf --group lora --dry-run
+  python scripts/convert_gguf.py --model-dir models/merged-lora \
+      --out-dir models/gguf --group lora \
       --llama-cpp ~/llama.cpp            # actually convert + quantize
 """
 from __future__ import annotations
@@ -151,8 +151,8 @@ def main() -> int:
     ap.add_argument("--model-dir", required=True,
                     help="merged HF checkpoint directory")
     ap.add_argument("--out-dir", default="models/gguf")
-    ap.add_argument("--group", required=True, choices=("base", "lora_m"),
-                    help="base | lora_m (output filename stem)")
+    ap.add_argument("--group", required=True, choices=("base", "lora"),
+                    help="base | lora (output filename stem)")
     ap.add_argument("--llama-cpp", help="llama.cpp checkout directory")
     ap.add_argument("--dry-run", action="store_true",
                     help="validate inputs and print the plan; run nothing")

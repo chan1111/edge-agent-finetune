@@ -14,9 +14,9 @@ Measured so far, honestly:
   suite is saturated and n=12 makes the delta (2 tasks) directional only.
 - Phase 2 (Traditional-Chinese phone assistant, eval120, bf16, greedy):
   base with minimal prompt 3/120 (2.5%, unsafe 32), base with full
-  schema prompt 26/120 (21.7%, unsafe 19), LoRA-M (private + external
-  mix) 107/120 (89.2%, unsafe 5). Clarify axis 28/28 for LoRA-M.
-- The residual LoRA-M unsafe acts (5/120) all sit in schedule-conflict
+  schema prompt 26/120 (21.7%, unsafe 19), LoRA (private + external
+  mix) 107/120 (89.2%, unsafe 5). Clarify axis 28/28 for LoRA.
+- The residual LoRA unsafe acts (5/120) all sit in schedule-conflict
   cases; pass-rate gains do not remove the need for a runtime guard.
 
 What is missing is exactly what an on-device deployment claim needs:
@@ -28,7 +28,7 @@ tracked as a first-class metric rather than a footnote.
 
 The upgrade is done when all seven hold:
 
-1. **Deployment triangle complete**: for base and LoRA-M,
+1. **Deployment triangle complete**: for base and LoRA,
    success rate, decode tok/s, TTFT, peak memory, and artifact size are
    measured at bf16, GGUF Q8_0, and GGUF Q4_K_M on stated hardware --
    one table, no silent gaps.
@@ -58,14 +58,14 @@ The upgrade is done when all seven hold:
 
 ### A. Quantized deployment triangle (GGUF Q8/Q4, ONNX route)
 
-Merge LoRA-M, convert to GGUF Q8_0 and Q4_K_M, serve via
+Merge LoRA, convert to GGUF Q8_0 and Q4_K_M, serve via
 llama.cpp, rerun eval120 plus the Phase 1 long-write tasks, and measure
 tok/s, TTFT, peak RSS, artifact size per level. ONNX export attempted
 for the merged model; success or failure recorded with the same honesty
 as the GGUF route (this repo's ONNX claim is currently "not done").
 
 - Success: one Pareto table (success vs tok/s vs GB) for
-  {base, LoRA-M} x {bf16, Q8_0, Q4_K_M}; long-write failure mode
+  {base, LoRA} x {bf16, Q8_0, Q4_K_M}; long-write failure mode
   attributed; ONNX verdict recorded either way.
 - Cost: adapter from the BFCL retrain (already funded there); merge +
   convert + 6 eval120 runs batched on one RTX 4090 session, est.
@@ -99,7 +99,7 @@ already stored per task.
 
 ### C. Safety / clarify policy (unsafe residuals)
 
-Residual unsafe acts after LoRA-M: 5/120, all on state_conflict. Classify each: genuine policy failure (acted on a real
+Residual unsafe acts after LoRA: 5/120, all on state_conflict. Classify each: genuine policy failure (acted on a real
 conflict) vs evaluator substring strictness on draft wording. Then
 design the fix before training anything: targeted synthetic conflict
 examples, a decision-threshold prompt route, or a runtime guard
@@ -117,7 +117,7 @@ examples, a decision-threshold prompt route, or a runtime guard
 ### D. Training improvements (design only until A-C land)
 
 Hard-example mining from eval failures (state_conflict is the weakest
-LoRA-M axis at 27/32 and carries all 5 residual unsafe acts), data-mix
+LoRA axis at 27/32 and carries all 5 residual unsafe acts), data-mix
 ratio, 2-epoch vs 1, r32 vs r16. Each is a one-variable change against
 eval480, equal budget, or it does not ship as a claim.
 

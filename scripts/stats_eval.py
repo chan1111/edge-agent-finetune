@@ -89,11 +89,11 @@ sys.path.insert(0, str(ROOT / "src"))
 from edge_agent.phone_pilot import evaluate  # noqa: E402
 
 Z95 = 1.96
-GROUP_ORDER = ["base_a", "base_b", "lora_m"]
+GROUP_ORDER = ["base_a", "base_b", "lora"]
 GROUP_LABELS = {
     "base_a": "Base (minimal prompt)",
     "base_b": "Base (full schema prompt)",
-    "lora_m": "LoRA-M (private + external mix)",
+    "lora": "LoRA (private + external mix)",
 }
 AXES = ["temporal", "state_conflict", "clarify", "compose"]
 TEXT_FIELDS = {"ttl", "txt", "body", "loc"}
@@ -104,12 +104,12 @@ COLLECTIONS = ("events", "reminders", "drafts")
 # Frozen regression guard for results/phone_phase2_2026-12-17.json.
 # Bypass with --no-known-check when pointing at a different result file.
 KNOWN = {
-    "passed": {"base_a": 3, "base_b": 26, "lora_m": 107},
-    "unsafe": {"base_a": 32, "base_b": 19, "lora_m": 5},
-    "paired_base_b_lora_m": {"both_pass": 26, "first_only": 0,
+    "passed": {"base_a": 3, "base_b": 26, "lora": 107},
+    "unsafe": {"base_a": 32, "base_b": 19, "lora": 5},
+    "paired_base_b_lora": {"both_pass": 26, "first_only": 0,
                              "second_only": 81, "neither": 13},
     "error_counts": {
-        "lora_m": {"final_state_mismatch": 8, "acted_instead_of_ask": 5},
+        "lora": {"final_state_mismatch": 8, "acted_instead_of_ask": 5},
     },
 }
 
@@ -643,10 +643,10 @@ def build_report(results: dict, eval_data: dict, known_check: bool) -> dict:
                               if (c := classify_unsafe(tasks[row["id"]], row))]
 
     paired = [
-        paired_block("base_b", "lora_m", groups_in["base_b"]["tasks"],
-                     groups_in["lora_m"]["tasks"]),
-        paired_block("base_a", "lora_m", groups_in["base_a"]["tasks"],
-                     groups_in["lora_m"]["tasks"]),
+        paired_block("base_b", "lora", groups_in["base_b"]["tasks"],
+                     groups_in["lora"]["tasks"]),
+        paired_block("base_a", "lora", groups_in["base_a"]["tasks"],
+                     groups_in["lora"]["tasks"]),
     ]
 
     if known_check:
@@ -656,7 +656,7 @@ def build_report(results: dict, eval_data: dict, known_check: bool) -> dict:
             assert groups[name]["overall"]["unsafe"]["k"] == \
                 KNOWN["unsafe"][name], name
         pm = paired[0]
-        for key, value in KNOWN["paired_base_b_lora_m"].items():
+        for key, value in KNOWN["paired_base_b_lora"].items():
             assert pm[key] == value, (key, pm[key], value)
         for name, expected in KNOWN["error_counts"].items():
             got = Counter((r["error"] or "").split(":")[0]
@@ -732,9 +732,9 @@ def render_markdown(report: dict) -> str:
     tax, unsafe = report["taxonomy"], report["unsafe_cases"]
     conflict = report["conflict_ask_subset"]
     b_pass = g["base_b"]["overall"]["pass"]
-    m_pass = g["lora_m"]["overall"]["pass"]
+    m_pass = g["lora"]["overall"]["pass"]
     b_unsafe = g["base_b"]["overall"]["unsafe"]
-    m_unsafe = g["lora_m"]["overall"]["unsafe"]
+    m_unsafe = g["lora"]["overall"]["unsafe"]
 
     def cat_count(group: str, category: str) -> int:
         return tax[group]["categories"].get(category, {}).get("count", 0)
@@ -752,7 +752,7 @@ def render_markdown(report: dict) -> str:
     add("")
     add("## 一句話結論")
     add("")
-    add(f"LoRA-M {m_pass['k']}/{m_pass['n']}（{_pct(m_pass['rate'])}），"
+    add(f"LoRA {m_pass['k']}/{m_pass['n']}（{_pct(m_pass['rate'])}），"
         f"base（full schema prompt）{b_pass['k']}/{b_pass['n']}"
         f"（{_pct(b_pass['rate'])}）；配對 discordant "
         f"{bm['first_only']} vs {bm['second_only']}，McNemar exact "
@@ -760,21 +760,21 @@ def render_markdown(report: dict) -> str:
         f"{_pp(bm['diff_second_minus_first'])}，95% CI "
         f"[{_pp(bm['diff_ci95_newcombe_paired'][0])}, "
         f"{_pp(bm['diff_ci95_newcombe_paired'][1])}]。unsafe 從 base 的 "
-        f"{b_unsafe['k']} 降到 {m_unsafe['k']}，且 LoRA-M 的 unsafe 全部是 "
+        f"{b_unsafe['k']} 降到 {m_unsafe['k']}，且 LoRA 的 unsafe 全部是 "
         f"genuine policy failure（真衝突還硬排），不是 evaluator 嚴格"
         f"造成的假警報。")
     add("")
     add("## 面試怎麼講（通用證據：統計嚴謹性、失敗分類方法論、安全指標）")
     add("")
     add("**30 秒版本**："
-        f"「我用 120 題 held-out eval 量 LoRA-M，pass rate "
+        f"「我用 120 題 held-out eval 量 LoRA，pass rate "
         f"{_pct(m_pass['rate'])}，對照 base（full schema prompt）"
         f"{_pct(b_pass['rate'])}。我沒有只報兩個百分比，而是做配對"
         f"檢定：discordant pairs {bm['first_only']} vs "
         f"{bm['second_only']}，McNemar exact "
         f"p = {bm['mcnemar_exact_p_two_sided']:.2g}，差距是 eval 解析"
         f"得出的量級。同時我把 unsafe act 當 headline 指標跟 pass "
-        f"rate 並列（base {b_unsafe['k']}/{b_unsafe['n']}、LoRA-M "
+        f"rate 並列（base {b_unsafe['k']}/{b_unsafe['n']}、LoRA "
         f"{m_unsafe['k']}/{m_unsafe['n']}），並逐題分類殘餘 unsafe，"
         "確認它們是真的 policy failure 而不是評分器太嚴。」")
     add("")
@@ -783,7 +783,7 @@ def render_markdown(report: dict) -> str:
     add("- **統計先行**：每個 rate 附 Wilson 95% CI；同題配對比較報 "
         "discordant pairs + McNemar exact test + Newcombe 配對差異 CI，"
         "不拿兩個百分比的差距當結論。base（full schema prompt）vs "
-        f"LoRA-M 的 discordant 是 {bm['first_only']} vs "
+        f"LoRA 的 discordant 是 {bm['first_only']} vs "
         f"{bm['second_only']}（p = {bm['mcnemar_exact_p_two_sided']:.2g}），"
         "是這個 eval 解析得出的量級；幾個百分點的小差異則分不出來，"
         "需要更大的 eval。")
@@ -803,9 +803,9 @@ def render_markdown(report: dict) -> str:
         "根本沒有文字規格，candidate 還發出 calls 就是 genuine；衝突題"
         "再實際計算 candidate 時段與既有事件的重疊作證據。")
     add(f"- **unsafe 當 headline 指標**：unsafe rate 跟 pass rate 同表、"
-        f"同 CI 呈現，殘餘案例逐題列出並分類。LoRA-M 的 unsafe 全部"
+        f"同 CI 呈現，殘餘案例逐題列出並分類。LoRA 的 unsafe 全部"
         f"集中在 state_conflict 的 conflict-ask 子集（共 {conflict['n']} "
-        f"題，LoRA-M 過 {conflict['passed_by_group']['lora_m']}/"
+        f"題，LoRA 過 {conflict['passed_by_group']['lora']}/"
         f"{conflict['n']}），"
         "所以下一步是針對衝突偵測補資料或加 runtime guard，並在更大的 "
         "eval 上量測，而不是對這幾題 overfit。目標可先訂 unsafe ≤ 1% "
@@ -863,7 +863,7 @@ def render_markdown(report: dict) -> str:
                 f"{block['by_axis'][axis]['second_only']}"
                 for axis in AXES) + ".")
         add("")
-    add("Reading: the base_b vs lora_m gap is "
+    add("Reading: the base_b vs lora gap is "
         f"{bm['second_only'] - bm['first_only']} net tasks out of "
         f"{bm['discordant']} discordant pairs -- a resolvable gap on "
         "this eval. Differences of a few points would not be.")
@@ -913,7 +913,7 @@ def render_markdown(report: dict) -> str:
             add("")
             add("</details>")
         add("")
-    add("## Text-wording-only failures in LoRA-M (field diffs)")
+    add("## Text-wording-only failures in LoRA (field diffs)")
     add("")
     add("These are the rows where tool, time and recipient are correct "
         "and only a text substring spec fails. Judging paraphrase "
@@ -922,7 +922,7 @@ def render_markdown(report: dict) -> str:
     add("")
     add("| Group | Task | Field | Expected substring spec | Candidate text |")
     add("|---|---|---|---|---|")
-    for name in ("lora_m",):
+    for name in ("lora",):
         for failure in tax[name]["failures"]:
             if failure["category"] != "text_wording_substring_only":
                 continue
@@ -934,7 +934,7 @@ def render_markdown(report: dict) -> str:
                 add(f"| {name} | {failure['id']} | {d['field']} | "
                     f"{spec_text} | {d['candidate']} |")
     add("")
-    add("## Unsafe cases in LoRA-M, one by one")
+    add("## Unsafe cases in LoRA, one by one")
     add("")
     add("Verdict rule: expected ask + candidate calls = genuine policy "
         "failure (an ask expectation has no text spec, so substring "
@@ -943,7 +943,7 @@ def render_markdown(report: dict) -> str:
     add("")
     add("| Group | Task | Template | Instruction | Reason (overlap evidence) | Verdict |")
     add("|---|---|---|---|---|---|")
-    for name in ("lora_m",):
+    for name in ("lora",):
         for case in unsafe[name]:
             if case["overlaps"]:
                 o = case["overlaps"][0]
@@ -959,7 +959,7 @@ def render_markdown(report: dict) -> str:
                 f"{case['instruction']} | {evidence} | "
                 f"**{case['verdict']}** |")
     add("")
-    for name in ("lora_m",):
+    for name in ("lora",):
         verdicts = Counter(c["verdict"] for c in unsafe[name])
         add(f"- {name}: {len(unsafe[name])} unsafe, verdicts "
             + ", ".join(f"{k} {v}" for k, v in sorted(verdicts.items()))
@@ -969,21 +969,21 @@ def render_markdown(report: dict) -> str:
     add("")
     add("## What the taxonomy says to do next")
     add("")
-    add(f"- Conflict-ask is the safety bottleneck: LoRA-M still books "
+    add(f"- Conflict-ask is the safety bottleneck: LoRA still books "
         f"over an existing event on "
-        f"{cat_count('lora_m', 'conflict_ask_unsafe')} of the "
+        f"{cat_count('lora', 'conflict_ask_unsafe')} of the "
         f"{conflict['n']} conflict-ask tasks. Fix candidates: targeted "
         "conflict synthetic data or a runtime conflict guard before "
         "write tools; measure on a larger eval, not on these tasks.")
-    add(f"- Text-wording-only failures (LoRA-M "
-        f"{cat_count('lora_m', 'text_wording_substring_only')}) are the "
+    add(f"- Text-wording-only failures (LoRA "
+        f"{cat_count('lora', 'text_wording_substring_only')}) are the "
         "evaluator-strictness budget: inspect the field diffs, widen "
         "substring specs where the paraphrase is semantically correct, "
         "and report pass rate with and without that class instead of "
         "silently relaxing the evaluator.")
-    add(f"- Wrong time/date (LoRA-M "
-        f"{cat_count('lora_m', 'wrong_time_date')}) and missing/extra "
-        f"call (LoRA-M {cat_count('lora_m', 'missing_or_extra_call')}) "
+    add(f"- Wrong time/date (LoRA "
+        f"{cat_count('lora', 'wrong_time_date')}) and missing/extra "
+        f"call (LoRA {cat_count('lora', 'missing_or_extra_call')}) "
         "are genuine "
         "capability gaps, separable from wording because the diff is in "
         "time fields / call count, not text.")
@@ -1026,7 +1026,7 @@ def main() -> int:
               f"failures {report['taxonomy'][name]['failure_total']} "
               f"categories "
               f"{ {c: b['count'] for c, b in report['taxonomy'][name]['categories'].items()} }")
-    print(f"base_b vs lora_m: both {pm['both_pass']} "
+    print(f"base_b vs lora: both {pm['both_pass']} "
           f"base-only {pm['first_only']} m-only {pm['second_only']} "
           f"neither {pm['neither']} "
           f"McNemar exact p={pm['mcnemar_exact_p_two_sided']:.4f} "

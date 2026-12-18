@@ -13,7 +13,7 @@ Canonical shape (schema_version 1):
   "schema_version": 1,
   "date": "2026-12-17",
   "model": "google/gemma-4-E4B-it",
-  "group": "base_b" | "lora_m" | ...,
+  "group": "base_b" | "lora" | ...,
   "eval_suite": "phone_eval120_v1",
   "status": "ok" | "failed" | "partial",
   "config": {"precision": ..., "runtime": ..., "decoding": "greedy",

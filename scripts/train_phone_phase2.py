@@ -1,14 +1,14 @@
-"""Phase 2 GPU session: base A eval -> LoRA-M train/eval -> base B eval,
+"""Phase 2 GPU session: base A eval -> LoRA train/eval -> base B eval,
 all on the frozen eval120.
 
-LoRA-M: 4,000 private synthetic + 2,000 external. 1 epoch, r16/alpha32,
+LoRA: 4,000 private synthetic + 2,000 external. 1 epoch, r16/alpha32,
 lr 1e-4 cosine, bf16, assistant-only loss, effective batch 8. Eval:
-greedy, batched, arm-A prompt for base/LoRA-M, arm-B prompt for the
+greedy, batched, arm-A prompt for base/LoRA, arm-B prompt for the
 long-prompt baseline.
 
 Results are written incrementally after every arm so a budget cutoff
 still leaves a parseable partial record. Priority under a tight budget:
-base A, LoRA-M, base B (base A runs first because it is cheap insurance
+base A, LoRA, base B (base A runs first because it is cheap insurance
 for the headline contrast; base B is skipped first).
 """
 from __future__ import annotations
@@ -401,16 +401,16 @@ def main():
         run_eval("base_a", "A")
 
     # Keep a 15 min reserve for eval + teardown after training.
-    if "lora_m" in record["arms"]:
+    if "lora" in record["arms"]:
         pass
     elif remaining() > 900:
-        train_arm("lora_m", args.data_m)
-        run_eval("lora_m", "A")
+        train_arm("lora", args.data_m)
+        run_eval("lora", "A")
         unload_adapter()
     else:
         record["skipped"].append(
-            f"lora_m: remaining {round(remaining())}s <= 900s reserve")
-        log("SKIP lora_m, remaining", round(remaining()))
+            f"lora: remaining {round(remaining())}s <= 900s reserve")
+        log("SKIP lora, remaining", round(remaining()))
         save()
 
     if "base_b" in record["arms"]:
@@ -427,7 +427,7 @@ def main():
     # unloaded; reload each adapter only if plenty of budget remains.
     if args.single_latency_tasks and remaining() > 1500:
         from peft import PeftModel
-        for label in ("lora_m",):
+        for label in ("lora",):
             if label not in record["arms"] or remaining() <= 900:
                 continue
             model = PeftModel.from_pretrained(

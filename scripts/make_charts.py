@@ -41,9 +41,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 GROUP_LABELS = {
     "base_a": "Base\n(minimal prompt)",
     "base_b": "Base\n(full schema prompt)",
-    "lora_m": "LoRA-M\n(private + external)",
+    "lora": "LoRA\n(private + external)",
 }
-GROUP_ORDER = ["base_a", "base_b", "lora_m"]
+GROUP_ORDER = ["base_a", "base_b", "lora"]
 
 
 def wilson(passed: int, total: int, z: float = 1.96) -> tuple[float, float]:
@@ -192,9 +192,9 @@ def chart_phase1(data: dict, out: Path) -> list[Path]:
 
 def chart_eval480_groups(data: dict, out: Path) -> list[Path]:
     groups = data["eval480"]
-    names = [n for n in ("base", "lora_m") if n in groups]
+    names = [n for n in ("base", "lora") if n in groups]
     labels_map = {"base": "Base\n(minimal prompt)",
-                  "lora_m": "LoRA-M\n(private + external)"}
+                  "lora": "LoRA\n(private + external)"}
     rates, lo_err, hi_err, labels = [], [], [], []
     for n in names:
         o = groups[n]["summary"]["overall"]
@@ -227,7 +227,7 @@ def chart_eval480_groups(data: dict, out: Path) -> list[Path]:
 
 def chart_gguf_triangle(data: dict, out: Path) -> list[Path]:
     gguf = data["gguf_eval120"]
-    groups = [("base", "Base"), ("lora_m", "LoRA-M")]
+    groups = [("base", "Base"), ("lora", "LoRA")]
     quants = [("Q8_0", "#2e7d5b"), ("Q4_K_M", "#c62828")]
     fig, ax = plt.subplots(figsize=(8.0, 4.2))
     width = 0.36
@@ -249,7 +249,7 @@ def chart_gguf_triangle(data: dict, out: Path) -> list[Path]:
     ax.set_ylabel("eval120 pass rate (%)")
     ax.set_ylim(0, 118)
     def _spec(quant: str) -> str:
-        entry = gguf[f"lora_m-{quant}"]
+        entry = gguf[f"lora-{quant}"]
         tok_s = entry["latency"]["decode_tok_s_median"]
         gb = entry["size_bytes"] / 1e9
         return f"{quant} {tok_s:.0f} tok/s / {gb:.2f} GB"

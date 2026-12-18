@@ -30,9 +30,9 @@ output dir is never overwritten.
 
 Usage:
     python3 merge_local.py --base-dir models/gemma-base \
-        --adapter-dir adapters/lora_m --out-dir merged/lora_m --dry-run
+        --adapter-dir adapters/lora --out-dir merged/lora --dry-run
     python3 merge_local.py --base-dir models/gemma-base \
-        --adapter-dir adapters/lora_m --out-dir merged/lora_m
+        --adapter-dir adapters/lora --out-dir merged/lora
 """
 
 import argparse

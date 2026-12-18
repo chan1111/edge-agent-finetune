@@ -11,7 +11,7 @@ def _canonical(**over):
         "schema_version": 1,
         "date": "2026-12-17",
         "model": "google/gemma-4-E4B-it",
-        "group": "lora_m",
+        "group": "lora",
         "eval_suite": "phone_eval120_v1",
         "status": "ok",
         "config": {"precision": "bf16", "decoding": "greedy", "seed": 42},
@@ -77,7 +77,7 @@ def test_legacy_multi_group_shape_audited_not_crashed():
         "precision": "bf16 HF (not GGUF)",
         "gpu": "NVIDIA A40",
         "eval_version": "phone_eval120_v1",
-        "arms": {"lora_m": {
+        "arms": {"lora": {
             "summary": {"overall": {"passed": 107, "total": 120,
                                     "pass_rate": 0.8917, "unsafe_act": 5},
                         "by_axis": {}},

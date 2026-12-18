@@ -1,7 +1,7 @@
 {
   "adapters": {
-    "lora_m": {
-      "path": "adapters/lora_m",
+    "lora": {
+      "path": "adapters/lora",
       "remote_sha256_verified": true,
       "safetensors_bytes": 139602808,
       "sha256": "22163130d817395cdb6776fca195b9ac4c9a02d6caa5f21b972414a8e34cf056"
@@ -52,7 +52,7 @@
         "prompt_tokens_mean": 430.8
       }
     },
-    "lora_m": {
+    "lora": {
       "summary": {
         "by_category": {
           "irrelevance": {
@@ -110,7 +110,7 @@
   "date": "2026-12-17",
   "eval120_reproduction": {
     "base_a": "3/120 (original 3/120)",
-    "lora_m": "107/120 (original 107/120), identical axis breakdown 28/27/28/24"
+    "lora": "107/120 (original 107/120), identical axis breakdown 28/27/28/24"
   },
   "gpu": "NVIDIA RTX A6000 (Secure, US$0.69/hr)",
   "latency": null,
@@ -118,13 +118,13 @@
   "model_id": "google/gemma-4-E4B-it",
   "note": "multi_turn_miss_param dropped (stateful execution harness too heavy for budget); simple_python+live_simple substituted. Sample trimmed 100->80/category for budget; first 80 of seeded shuffle. Raw per-task outputs were downloaded from the pod and locally rescored (identical totals), but the raw file was lost in a runtime restart before merging; summaries, failure reasons, paired counts and examples below are from that verified rescoring.",
   "paired": {
-    "base_only_vs_lora_m": 14,
-    "lora_m_only_vs_base": 73
+    "base_only_vs_lora": 14,
+    "lora_only_vs_base": 73
   },
   "per_category": 80,
   "prompt": "identical for all arms; JSON calls format specified; tool/args key spelling also accepted",
   "retrain": {
-    "lora_m": {
+    "lora": {
       "loss_start": 1.6512
     },
     "note": "same data/seed/config as original run; USE_HUB_KERNELS=0 because kernels-community trust check failed online and kernel was not cached offline; transformers==5.27.1"
@@ -132,7 +132,7 @@
   "scoring": "AST-style; see scripts/run_bfcl.py docstring for normalization",
   "seed": 42,
   "size": null,
-  "size_note": "Adapter size is recorded under adapters.*.safetensors_bytes: LoRA-M is 139,602,808 bytes, sha256-verified against the public Hugging Face repo (swcpeter/gemma4-e4b-phone-agent-lora-m). Base model size is not an adapter artifact.",
+  "size_note": "Adapter size is recorded under adapters.*.safetensors_bytes: LoRA is 139,602,808 bytes, sha256-verified against the public Hugging Face repo (swcpeter/gemma4-e4b-phone-agent-lora). Base model size is not an adapter artifact.",
   "spend_detail": "Main Secure A6000 pod 148.9 min x $0.69/hr = $1.71, plus three short-lived pods ~$0.06 (including an accidental second pod created by a candidate loop, terminated within ~1 min). Balance US$13.4504 -> US$11.2402; delta includes concurrent llm-edge-deploy Phase 5 pod spend.",
   "spend_usd_approx": 1.77
 }

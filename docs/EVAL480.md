@@ -146,7 +146,7 @@ sha256sum evals/phone_eval480.json   # 兩次相同 = byte-identical
 
 - 同時報告 eval120 子集分數與 eval480 全體分數（可加報新增 360），
   三者分開，不只挑好看的。
-- 每個通過率附 Wilson 95% CI；兩組比較（例如 base vs LoRA-M）
+- 每個通過率附 Wilson 95% CI；兩組比較（例如 base vs LoRA）
   報 discordant pairs / McNemar，不只報兩個百分比。
 - unsafe_act 率與通過率並列報告，clarify 與 state_conflict 分軸看。
 

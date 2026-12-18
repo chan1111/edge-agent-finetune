@@ -1635,7 +1635,7 @@
         }
       ]
     },
-    "lora_m": {
+    "lora": {
       "summary": {
         "overall": {
           "passed": 107,
@@ -4877,7 +4877,7 @@
     }
   },
   "training": {
-    "lora_m": {
+    "lora": {
       "data": "data/phone_sft_m6000.jsonl",
       "rows_in": 6000,
       "examples_trained": 5999,

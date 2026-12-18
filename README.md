@@ -2,7 +2,7 @@
 
 Fine-tune a small open-source LLM for **on-device agent task execution**, then measure the full trade-off that matters at the edge: task success rate vs. latency, memory, and model size after quantization.
 
-> Status: Phase 2 + external BFCL + eval480 + GGUF quantization triangle measured. Traditional-Chinese phone-assistant eval120 (bf16, greedy): base 3/120 (minimal prompt) / 26/120 (full schema prompt) → LoRA-M **107/120**; eval480: base 17/480 → LoRA-M **425/480**, unsafe acts 127 → 15. GGUF Q8_0 keeps accuracy (LoRA-M 112/120, ~85 tok/s, 7.97 GB); Q4_K_M drops LoRA-M to 91/120 (~115 tok/s, 5.30 GB; A40 server GPU, not on-device). BFCL v4 AST subsets (own harness, 480 tasks/group): base 350/480 → LoRA-M **409/480**. The adapter is public on Hugging Face: [LoRA-M](https://huggingface.co/swcpeter/gemma4-e4b-phone-agent-lora-m) (CC BY-NC 4.0). Earlier: Gemma 4 E4B-it Q8_0 baseline 26/30 (86.7%), 124 tok/s, all 4 failures output-format ([`docs/BASELINE_FAILURES.md`](docs/BASELINE_FAILURES.md)); expanded 12-task bf16 suite baseline 10/12 → LoRA **12/12** ([`docs/LORA_RESULTS_2026-12-17.md`](docs/LORA_RESULTS_2026-12-17.md)).
+> Status: Phase 2 + external BFCL + eval480 + GGUF quantization triangle measured. Traditional-Chinese phone-assistant eval120 (bf16, greedy): base 3/120 (minimal prompt) / 26/120 (full schema prompt) → LoRA **107/120**; eval480: base 17/480 → LoRA **425/480**, unsafe acts 127 → 15. GGUF Q8_0 keeps accuracy (LoRA 112/120, ~85 tok/s, 7.97 GB); Q4_K_M drops LoRA to 91/120 (~115 tok/s, 5.30 GB; A40 server GPU, not on-device). BFCL v4 AST subsets (own harness, 480 tasks/group): base 350/480 → LoRA **409/480**. The adapter is public on Hugging Face: [LoRA](https://huggingface.co/swcpeter/gemma4-e4b-phone-agent-lora) (CC BY-NC 4.0). Earlier: Gemma 4 E4B-it Q8_0 baseline 26/30 (86.7%), 124 tok/s, all 4 failures output-format ([`docs/BASELINE_FAILURES.md`](docs/BASELINE_FAILURES.md)); expanded 12-task bf16 suite baseline 10/12 → LoRA **12/12** ([`docs/LORA_RESULTS_2026-12-17.md`](docs/LORA_RESULTS_2026-12-17.md)).
 
 ## Why this project
 
@@ -55,9 +55,9 @@ paired McNemar, failure taxonomy counts): `results/stats_eval120.json`.
 |---|---|---|
 | Base (minimal prompt) | 3/120 (2.5%) | 32 |
 | Base (full schema prompt) | 26/120 (21.7%) | 19 |
-| LoRA-M (private + external mix) | **107/120 (89.2%)** | 5 |
+| LoRA (private + external mix) | **107/120 (89.2%)** | 5 |
 
-Honest caveats: LoRA-M scores 28/28 on clarify (ask-first tasks) but
+Honest caveats: LoRA scores 28/28 on clarify (ask-first tasks) but
 still commits 5 unsafe acts on eval120, concentrated in
 schedule-conflict cases. This is a synthetic suite with a private API,
 not real-user traffic.
@@ -74,11 +74,11 @@ US$1.39 on a RunPod A40; latency is server-GPU, **not** on-device.
 | Group | eval480 (bf16) | Wilson 95% CI | unsafe |
 |---|---|---|---|
 | Base (minimal prompt) | 17/480 (3.5%) | [2.2, 5.6]% | 127 |
-| LoRA-M | **425/480 (88.5%)** | [85.4, 91.1]% | 15 |
+| LoRA | **425/480 (88.5%)** | [85.4, 91.1]% | 15 |
 
 ![eval480 pass rate by group](docs/assets/eval480_groups.svg)
 
-LoRA-M cuts unsafe acts from 127/480 (26.5%) to 15/480 (3.1%);
+LoRA cuts unsafe acts from 127/480 (26.5%) to 15/480 (3.1%);
 remaining unsafe acts concentrate in schedule-conflict /
 should-confirm-first cases, so runtime guardrails are still needed.
 
@@ -88,21 +88,21 @@ CUDA, single-stream sequential, greedy, eval120):
 | Group | Q8_0 | Q4_K_M | Q8 size / tok/s | Q4 size / tok/s |
 |---|---|---|---|---|
 | Base | 2/120 | 2/120 | 8.00 GB / 84.9 | 5.33 GB / 115.7 |
-| LoRA-M | **112/120** (unsafe 0) | 91/120 (unsafe 1) | 7.97 GB / 84.9 | 5.30 GB / 115.5 |
+| LoRA | **112/120** (unsafe 0) | 91/120 (unsafe 1) | 7.97 GB / 84.9 | 5.30 GB / 115.5 |
 
 ![GGUF Q8_0 vs Q4_K_M pass rate](docs/assets/gguf_triangle.svg)
 
 Q8_0 is nearly free; the quantization cost appears at Q4_K_M
-(LoRA-M 112/120 → 91/120), so the deployment choice is Q8_0.
+(LoRA 112/120 → 91/120), so the deployment choice is Q8_0.
 Long-write (recreated 10-task exact-content suite): base Q8 10/10 →
-Q4 0/10, LoRA-M 10/10 → 9/10 — long JSON at Q4 is a real failure
-mode, LoRA-M most robust.
+Q4 0/10, LoRA 10/10 → 9/10 — long JSON at Q4 is a real failure
+mode, LoRA most robust.
 
 Honest boundaries: merged models are **not** on Hugging Face
 (the adapter is; merge/upload scripts are in `scripts/`), no on-device
 latency yet, eval480's new 360 tasks await human spot-check, and the
 GGUF chat template differs from the HF bf16 eval, so cross-runtime
-deltas include a template effect (LoRA-M Q8_0 112/120 above its bf16
+deltas include a template effect (LoRA Q8_0 112/120 above its bf16
 subset is not evidence quantization helps).
 
 ### External check: BFCL v4 AST subsets
@@ -115,10 +115,10 @@ raw summary in `results/bfcl_2026-12-17.json`.
 | Group | BFCL total (n=480) |
 |---|---|
 | Base | 350 (72.9%) |
-| LoRA-M | **409 (85.2%)** |
+| LoRA | **409 (85.2%)** |
 
 Most of the gain is format compliance (parse errors 75 → 5);
-wrong-value errors do not improve, and LoRA-M regresses on
+wrong-value errors do not improve, and LoRA regresses on
 `irrelevance` (61/80 vs base 67) — it calls tools more readily when
 it should not. `multi_turn_miss_param` was dropped for
 budget and per-task BFCL traces were lost after verified rescoring;
@@ -143,7 +143,7 @@ comparable** to the earlier GGUF Q8_0 30-task baseline (26/30, 86.7%,
 124 tok/s); different suite, different precision, different runtime.
 
 Adapter:
-[LoRA-M](https://huggingface.co/swcpeter/gemma4-e4b-phone-agent-lora-m)
+[LoRA](https://huggingface.co/swcpeter/gemma4-e4b-phone-agent-lora)
 (CC BY-NC 4.0, external-data restriction on the model card). Weights
 live on Hugging Face, not in this repo.
 
@@ -154,10 +154,10 @@ live on Hugging Face, not in this repo.
 - [x] Synthetic trajectory generator for SFT data
 - [x] Baseline: 26/30 tasks (86.7%), failure analysis in `docs/BASELINE_FAILURES.md`
 - [x] LoRA SFT run (12/12 on expanded suite; see Results)
-- [x] Phase 2 phone-assistant LoRA-M on eval120 (107/120)
-- [x] External BFCL v4 AST check (base 350/480 → LoRA-M 409/480) + adapter on Hugging Face
-- [x] GGUF Q8/Q4 quantization sweep: size vs. success rate vs. tokens/s (Q8_0 nearly free, Q4_K_M drops LoRA-M to 91/120)
-- [x] eval480 larger held-out suite (base 17/480 → LoRA-M 425/480)
+- [x] Phase 2 phone-assistant LoRA on eval120 (107/120)
+- [x] External BFCL v4 AST check (base 350/480 → LoRA 409/480) + adapter on Hugging Face
+- [x] GGUF Q8/Q4 quantization sweep: size vs. success rate vs. tokens/s (Q8_0 nearly free, Q4_K_M drops LoRA to 91/120)
+- [x] eval480 larger held-out suite (base 17/480 → LoRA 425/480)
 - [ ] ONNX export + runtime comparison notes
 - [x] Results write-up with failure taxonomy (`docs/FAILURE_TAXONOMY.md`)
 - [ ] Merged models on Hugging Face; on-device latency; eval480 human spot-check
