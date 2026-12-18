@@ -193,9 +193,8 @@ def chart_phase1(data: dict, out: Path) -> list[Path]:
 
 def chart_eval480_groups(data: dict, out: Path) -> list[Path]:
     groups = data["eval480"]
-    names = [n for n in ("base", "lora_p", "lora_m") if n in groups]
+    names = [n for n in ("base", "lora_m") if n in groups]
     labels_map = {"base": "Base\n(minimal prompt)",
-                  "lora_p": "LoRA-P\n(private data)",
                   "lora_m": "LoRA-M\n(private + external)"}
     rates, lo_err, hi_err, labels = [], [], [], []
     for n in names:
@@ -213,29 +212,23 @@ def chart_eval480_groups(data: dict, out: Path) -> list[Path]:
                   error_kw={"ecolor": "#000000",
                             "markerfacecolor": "none",
                             "markeredgecolor": "#000000"},
-                  color=["#b0b0b0", "#2e7d5b", "#66bb8a"])
+                  color=["#b0b0b0", "#2e7d5b"])
     for bar, lab in zip(bars, labels):
         ax.annotate(lab, (bar.get_x() + bar.get_width() / 2,
                           bar.get_height()),
                     ha="center", va="bottom", fontsize=8,
                     xytext=(0, 14), textcoords="offset points")
-    paired = data.get("paired_lora_p_vs_m_eval480", {})
-    p = paired.get("mcnemar_exact_p_two_sided")
     ax.set_ylabel("eval480 pass rate (%)")
     ax.set_ylim(0, 112)
     ax.set_title("Phone-assistant eval480 (Gemma 4 E4B bf16, greedy)\n"
-                 "error bars: Wilson 95% CI; LoRA-P vs LoRA-M "
-                 f"McNemar p = {p:.2f} (indistinguishable)"
-                 if p is not None else
-                 "Phone-assistant eval480 (Gemma 4 E4B bf16, greedy)")
+                 "error bars: Wilson 95% CI")
     ax.grid(axis="y", alpha=0.3)
     return _save(fig, out, "eval480_groups")
 
 
 def chart_gguf_triangle(data: dict, out: Path) -> list[Path]:
     gguf = data["gguf_eval120"]
-    groups = [("base", "Base"), ("lora_p", "LoRA-P"),
-              ("lora_m", "LoRA-M")]
+    groups = [("base", "Base"), ("lora_m", "LoRA-M")]
     quants = [("Q8_0", "#2e7d5b"), ("Q4_K_M", "#c62828")]
     fig, ax = plt.subplots(figsize=(8.0, 4.2))
     width = 0.36
@@ -257,7 +250,7 @@ def chart_gguf_triangle(data: dict, out: Path) -> list[Path]:
     ax.set_ylabel("eval120 pass rate (%)")
     ax.set_ylim(0, 118)
     def _spec(quant: str) -> str:
-        entry = gguf[f"lora_p-{quant}"]
+        entry = gguf[f"lora_m-{quant}"]
         tok_s = entry["latency"]["decode_tok_s_median"]
         gb = entry["size_bytes"] / 1e9
         return f"{quant} {tok_s:.0f} tok/s / {gb:.2f} GB"
