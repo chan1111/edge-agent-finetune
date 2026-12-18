@@ -230,6 +230,12 @@ def main() -> int:
                 esc = (text[:3000].replace("%", "%25")
                        .replace("\r", "%0D").replace("\n", "%0A"))
                 print(f"::error title=Chart rebuild diff::{esc}")
+    if os.environ.get("GITHUB_ACTIONS"):
+        import matplotlib.ft2font as ft2font
+        print(f"::notice title=Chart env::matplotlib "
+              f"{matplotlib.__version__} freetype "
+              f"{ft2font.__freetype_version__} "
+              f"diff_report={'yes' if 'report' in dir() and report else 'no'}")
     return 0 if written else 1
 
 
