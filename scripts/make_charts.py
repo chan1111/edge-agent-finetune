@@ -59,6 +59,11 @@ def _normalize_svg(text: str) -> str:
     # Newer matplotlib leaks the default color cycle fill into errorbar
     # cap markers; older versions omit it. Caps are strokes, drop it.
     text = text.replace('style="fill: #1f77b4; stroke:', 'style="stroke:')
+    # Text metrics vary slightly with the freetype build (apt vs pip
+    # sdist vs wheel), shifting coordinates in the 3rd+ decimal.
+    # Round geometry to 2 decimals: visually identical, stable bytes.
+    text = re.sub(r"-?[0-9]+\.[0-9]{3,}",
+                  lambda m: f"{float(m.group()):.2f}", text)
     text = re.sub(r' transform="translate\((-?[0-9.]+) 0\)"',
                   r' x="\1"', text)
     ids: dict[str, str] = {}
