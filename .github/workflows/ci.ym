@@ -1,0 +1,39 @@
+name: CI
+
+# NOTE: this file must be added to GitHub manually (web UI or a local
+# git push) -- the Muse GitHub integration cannot write workflow files.
+# Everything it runs is local/$0: unit tests, results-schema audit with
+# a legacy baseline, deterministic chart rebuild byte-compare, and the
+# GGUF conversion dry-run.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test deps
+        run: pip install pytest matplotlib
+      - name: Unit tests
+        run: python -m pytest tests/ -q
+      - name: Results schema audit (new errors fail, legacy baselined)
+        run: >-
+          python scripts/results_schema.py results/
+          --baseline results/schema_baseline.json
+      - name: Charts rebuild byte-identical
+        run: |
+          python scripts/make_charts.py --out /tmp/charts
+          for f in docs/assets/*.png docs/assets/*.svg; do
+            cmp "$f" "/tmp/charts/$(basename "$f")"
+          done
+      - name: GGUF conversion pipeline dry-run
+        run: >-
+          python scripts/convert_gguf.py
+          --model-dir models/merged-lora-p --group lora_p --dry-run
