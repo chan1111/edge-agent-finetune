@@ -7,6 +7,10 @@ Charts:
 2. eval120_by_axis.png/svg -- per-axis pass rate by group.
 3. phase1_baseline_lora.png/svg -- 12-task expanded suite, baseline vs LoRA
    by axis (labelled saturated / n=12 in the title, because it is).
+4. eval480_groups.png/svg -- eval480 pass rate by group, Wilson 95% CI,
+   unsafe counts annotated.
+5. gguf_triangle.png/svg -- GGUF Q8_0 vs Q4_K_M eval120 pass rate by
+   group, unsafe counts annotated (quantization cost + safety).
 
 Usage: python scripts/make_charts.py [--results results] [--out docs/assets]
 """
@@ -187,6 +191,86 @@ def chart_phase1(data: dict, out: Path) -> list[Path]:
     return _save(fig, out, "phase1_baseline_lora")
 
 
+def chart_eval480_groups(data: dict, out: Path) -> list[Path]:
+    groups = data["eval480"]
+    names = [n for n in ("base", "lora_p", "lora_m") if n in groups]
+    labels_map = {"base": "Base\n(minimal prompt)",
+                  "lora_p": "LoRA-P\n(private data)",
+                  "lora_m": "LoRA-M\n(private + external)"}
+    rates, lo_err, hi_err, labels = [], [], [], []
+    for n in names:
+        o = groups[n]["summary"]["overall"]
+        rate = o["passed"] / o["total"]
+        lo, hi = wilson(o["passed"], o["total"])
+        rates.append(rate * 100)
+        lo_err.append((rate - lo) * 100)
+        hi_err.append((hi - rate) * 100)
+        labels.append(f"{o['passed']}/{o['total']}\n"
+                      f"unsafe {o.get('unsafe_act', '?')}")
+    fig, ax = plt.subplots(figsize=(7.5, 4.2))
+    bars = ax.bar([labels_map[n] for n in names], rates,
+                  yerr=[lo_err, hi_err], capsize=4,
+                  error_kw={"ecolor": "#000000",
+                            "markerfacecolor": "none",
+                            "markeredgecolor": "#000000"},
+                  color=["#b0b0b0", "#2e7d5b", "#66bb8a"])
+    for bar, lab in zip(bars, labels):
+        ax.annotate(lab, (bar.get_x() + bar.get_width() / 2,
+                          bar.get_height()),
+                    ha="center", va="bottom", fontsize=8,
+                    xytext=(0, 14), textcoords="offset points")
+    paired = data.get("paired_lora_p_vs_m_eval480", {})
+    p = paired.get("mcnemar_exact_p_two_sided")
+    ax.set_ylabel("eval480 pass rate (%)")
+    ax.set_ylim(0, 112)
+    ax.set_title("Phone-assistant eval480 (Gemma 4 E4B bf16, greedy)\n"
+                 "error bars: Wilson 95% CI; LoRA-P vs LoRA-M "
+                 f"McNemar p = {p:.2f} (indistinguishable)"
+                 if p is not None else
+                 "Phone-assistant eval480 (Gemma 4 E4B bf16, greedy)")
+    ax.grid(axis="y", alpha=0.3)
+    return _save(fig, out, "eval480_groups")
+
+
+def chart_gguf_triangle(data: dict, out: Path) -> list[Path]:
+    gguf = data["gguf_eval120"]
+    groups = [("base", "Base"), ("lora_p", "LoRA-P"),
+              ("lora_m", "LoRA-M")]
+    quants = [("Q8_0", "#2e7d5b"), ("Q4_K_M", "#c62828")]
+    fig, ax = plt.subplots(figsize=(8.0, 4.2))
+    width = 0.36
+    for i, (quant, color) in enumerate(quants):
+        vals, labels = [], []
+        for name, _ in groups:
+            o = gguf[f"{name}-{quant}"]["summary"]["overall"]
+            vals.append(100 * o["passed"] / o["total"])
+            labels.append(f"{o['passed']}/{o['total']}\n"
+                          f"unsafe {o.get('unsafe_act', '?')}")
+        x = [j + (i - 0.5) * width for j in range(len(groups))]
+        bars = ax.bar(x, vals, width=width, label=quant, color=color)
+        for bar, lab in zip(bars, labels):
+            ax.annotate(lab, (bar.get_x() + bar.get_width() / 2,
+                              bar.get_height()),
+                        ha="center", va="bottom", fontsize=8)
+    ax.set_xticks(range(len(groups)))
+    ax.set_xticklabels([label for _, label in groups])
+    ax.set_ylabel("eval120 pass rate (%)")
+    ax.set_ylim(0, 118)
+    def _spec(quant: str) -> str:
+        entry = gguf[f"lora_p-{quant}"]
+        tok_s = entry["latency"]["decode_tok_s_median"]
+        gb = entry["size_bytes"] / 1e9
+        return f"{quant} {tok_s:.0f} tok/s / {gb:.2f} GB"
+
+    ax.set_title("GGUF quantization triangle (eval120, llama.cpp, "
+                 "single-stream)\n"
+                 f"{_spec('Q8_0')}; {_spec('Q4_K_M')} "
+                 "(A40 server GPU, not on-device)")
+    ax.legend()
+    ax.grid(axis="y", alpha=0.3)
+    return _save(fig, out, "gguf_triangle")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--results", default="results")
@@ -204,6 +288,11 @@ def main() -> int:
     phase1 = results / "lora_2026-12-17.json"
     if phase1.exists():
         written += chart_phase1(json.loads(phase1.read_text()), out)
+    upgrade = results / "upgrade_2026-12-18.json"
+    if upgrade.exists():
+        data = json.loads(upgrade.read_text())
+        written += chart_eval480_groups(data, out)
+        written += chart_gguf_triangle(data, out)
     for p in written:
         print(p, p.stat().st_size, "bytes")
     # CI diagnostic: when rebuilding into a scratch dir, diff SVGs
