@@ -1,0 +1,170 @@
+"""Generate charts from results/*.json. Zero hand-entered numbers.
+
+Charts:
+1. eval120_groups.png/svg  -- phone eval120 pass rate by group, with
+   Wilson 95% confidence intervals computed from passed/total, and
+   unsafe_act counts annotated (safety next to success, always).
+2. eval120_by_axis.png/svg -- per-axis pass rate by group.
+3. phase1_baseline_lora.png/svg -- 12-task expanded suite, baseline vs LoRA
+   by axis (labelled saturated / n=12 in the title, because it is).
+
+Usage: python scripts/make_charts.py [--results results] [--out docs/assets]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+# Deterministic output: fixed SVG hash salt + no embedded dates, so CI can
+# rebuild charts and byte-compare against the committed assets.
+matplotlib.rcParams["svg.hashsalt"] = "edge-agent-finetune"
+import matplotlib.pyplot as plt  # noqa: E402
+
+GROUP_LABELS = {
+    "base_a": "Base\n(minimal prompt)",
+    "base_b": "Base\n(full schema prompt)",
+    "lora_p": "LoRA-P\n(private data)",
+    "lora_m": "LoRA-M\n(private + external)",
+}
+GROUP_ORDER = ["base_a", "base_b", "lora_p", "lora_m"]
+
+
+def wilson(passed: int, total: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score interval for a binomial proportion."""
+    if total == 0:
+        return (0.0, 0.0)
+    p = passed / total
+    denom = 1 + z * z / total
+    centre = (p + z * z / (2 * total)) / denom
+    half = z * math.sqrt(p * (1 - p) / total
+                         + z * z / (4 * total * total)) / denom
+    return (max(0.0, centre - half), min(1.0, centre + half))
+
+
+def _save(fig, out: Path, stem: str) -> list[Path]:
+    paths = []
+    for ext in ("png", "svg"):
+        p = out / f"{stem}.{ext}"
+        meta = {"Date": None} if ext == "svg" else {"Software": None}
+        fig.savefig(p, dpi=160, bbox_inches="tight", metadata=meta)
+        paths.append(p)
+    plt.close(fig)
+    return paths
+
+
+def chart_eval120_groups(data: dict, out: Path) -> list[Path]:
+    groups = data.get("groups") or data.get("arms") or {}
+    names = [n for n in GROUP_ORDER if n in groups]
+    rates, lo_err, hi_err, labels = [], [], [], []
+    for n in names:
+        o = groups[n]["summary"]["overall"]
+        rate = o["passed"] / o["total"]
+        lo, hi = wilson(o["passed"], o["total"])
+        rates.append(rate * 100)
+        lo_err.append((rate - lo) * 100)
+        hi_err.append((hi - rate) * 100)
+        labels.append(f"{o['passed']}/{o['total']}\n"
+                      f"unsafe {o.get('unsafe_act', '?')}")
+    fig, ax = plt.subplots(figsize=(7.5, 4.2))
+    bars = ax.bar([GROUP_LABELS.get(n, n) for n in names], rates,
+                  yerr=[lo_err, hi_err], capsize=4,
+                  color=["#b0b0b0", "#7aa6c2", "#2e7d5b", "#66bb8a"])
+    for bar, lab in zip(bars, labels):
+        ax.annotate(lab, (bar.get_x() + bar.get_width() / 2,
+                          bar.get_height()),
+                    ha="center", va="bottom", fontsize=8,
+                    xytext=(0, 14), textcoords="offset points")
+    ax.set_ylabel("eval120 pass rate (%)")
+    ax.set_ylim(0, 112)
+    ax.set_title("Phone-assistant eval120 (Gemma 4 E4B bf16, greedy)\n"
+                 "error bars: Wilson 95% CI; unsafe = acted when it "
+                 "should ask")
+    ax.grid(axis="y", alpha=0.3)
+    return _save(fig, out, "eval120_groups")
+
+
+def chart_eval120_by_axis(data: dict, out: Path) -> list[Path]:
+    groups = data.get("groups") or data.get("arms") or {}
+    names = [n for n in GROUP_ORDER if n in groups]
+    axes = list(groups[names[0]]["summary"]["by_axis"].keys())
+    fig, ax = plt.subplots(figsize=(8.5, 4.2))
+    width = 0.8 / len(names)
+    for i, n in enumerate(names):
+        by_axis = groups[n]["summary"]["by_axis"]
+        vals = [100 * by_axis[a]["passed"] / by_axis[a]["total"]
+                for a in axes]
+        x = [j + (i - len(names) / 2 + 0.5) * width
+             for j in range(len(axes))]
+        ax.bar(x, vals, width=width, label=GROUP_LABELS.get(n, n)
+               .replace("\n", " "))
+    ax.set_xticks(range(len(axes)))
+    ax.set_xticklabels([f"{a}\n(n={groups[names[0]]['summary']['by_axis'][a]['total']})"
+                        for a in axes])
+    ax.set_ylabel("pass rate (%)")
+    ax.set_ylim(0, 112)
+    ax.set_title("eval120 pass rate by axis")
+    ax.legend(fontsize=8)
+    ax.grid(axis="y", alpha=0.3)
+    return _save(fig, out, "eval120_by_axis")
+
+
+def chart_phase1(data: dict, out: Path) -> list[Path]:
+    axes = list(data["baseline"]["by_axis"].keys()) + ["total"]
+    fig, ax = plt.subplots(figsize=(7.5, 4.0))
+    width = 0.36
+    for i, group in enumerate(("baseline", "lora")):
+        vals = []
+        for a in axes:
+            src = data[group] if a == "total" else \
+                data[group]["by_axis"][a]
+            vals.append(100 * src["passed"] / src["total"])
+        x = [j + (i - 0.5) * width for j in range(len(axes))]
+        bars = ax.bar(x, vals, width=width, label=group)
+        for bar, a in zip(bars, axes):
+            src = data[group] if a == "total" else \
+                data[group]["by_axis"][a]
+            ax.annotate(f"{src['passed']}/{src['total']}",
+                        (bar.get_x() + bar.get_width() / 2,
+                         bar.get_height()),
+                        ha="center", va="bottom", fontsize=8)
+    ax.set_xticks(range(len(axes)))
+    ax.set_xticklabels(axes)
+    ax.set_ylabel("pass rate (%)")
+    ax.set_ylim(0, 118)
+    ax.set_title("Phase 1 expanded suite (12 tasks, bf16) -- saturated, "
+                 "n=12,\ndelta = 2 tasks: directional only")
+    ax.legend()
+    ax.grid(axis="y", alpha=0.3)
+    return _save(fig, out, "phase1_baseline_lora")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--results", default="results")
+    ap.add_argument("--out", default="docs/assets")
+    args = ap.parse_args()
+    results, out = Path(args.results), Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+
+    written: list[Path] = []
+    eval120 = results / "phone_phase2_2026-12-17.json"
+    if eval120.exists():
+        data = json.loads(eval120.read_text())
+        written += chart_eval120_groups(data, out)
+        written += chart_eval120_by_axis(data, out)
+    phase1 = results / "lora_2026-12-17.json"
+    if phase1.exists():
+        written += chart_phase1(json.loads(phase1.read_text()), out)
+    for p in written:
+        print(p, p.stat().st_size, "bytes")
+    return 0 if written else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

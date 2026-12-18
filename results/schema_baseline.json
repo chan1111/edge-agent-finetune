@@ -1,0 +1,19 @@
+{
+ "note": "Known legacy schema errors, keyed by file basename. CI fails on any error NOT listed here. Shrink this file as gaps are fixed; growing it needs review.",
+ "known_errors": {
+  "baseline.json": [
+   "size absent with no size_note (document the gap or measure it)"
+  ],
+  "lora_2026-12-17.json": [
+   "size absent with no size_note (document the gap or measure it)"
+  ],
+  "phone_phase2_2026-12-17.json": [
+   "size absent with no size_note (document the gap or measure it)"
+  ],
+  "phone_pilot_2026-12-17.json": [
+   "missing core field: conditions",
+   "latency absent with no latency_note (document the gap or measure it)",
+   "size absent with no size_note (document the gap or measure it)"
+  ]
+ }
+}
