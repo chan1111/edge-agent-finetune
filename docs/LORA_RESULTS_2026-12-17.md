@@ -1,7 +1,7 @@
-# LoRA run results (2026-12-17, local only — not pushed)
+# LoRA run results (2026-12-17)
 
 Raw results: `results/lora_2026-12-17.json` (includes every raw model reply).
-Runner: `scripts/train_lora_eval.py` (local, not pushed yet).
+Runner: `scripts/train_lora_eval.py`.
 
 ## Conditions (read before comparing anything)
 
